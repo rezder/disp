@@ -128,7 +128,7 @@ def testPathCreateMsg(skData: SkData, status: Status, conf: Config):
     exp = 0.5
     testPathNoBuffer(path, value, exp, pos, skData)
 
-    with open("./testskdata.json", "r") as f:
+    with open("./data/testskdata.json", "r") as f:
         skMsg = f.read()
         bb = parseSkUpdates(skMsg, skData, status)
         print(bb)
