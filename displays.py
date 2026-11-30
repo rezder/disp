@@ -104,6 +104,10 @@ class Displays:
     async def display(self,
                       curPaths: set[str],
                       allDDs: dict[str:DispData]):
+        # this is not thread safe as subsribe server could
+        # call add. Gill makes it safe and the curent implementation
+        # of free thread but I properly should use a lock if
+        # change to free thread
         for ud in self.udpDisps.values():
             ud.display(curPaths, allDDs)
         for bd in self.bleDisps.values():

@@ -108,7 +108,7 @@ class Display:
 
     async def disp_sendMsg(self, bmsg: bytearray) -> bytearray:
         if len(bmsg) > 0:
-            print("Sending disp msg:{}".format(bmsg))
+            # print("Sending disp msg:{}".format(bmsg))
             await self.client.write_gatt_char(self.dataCharId,
                                               bmsg,
                                               response=False)
@@ -144,6 +144,3 @@ def pathsInView(view, paths) -> list[str]:
         if path in view:
             viewPaths.append(path)
     return viewPaths
-
-
-
