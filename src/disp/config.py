@@ -134,6 +134,15 @@ class Config:
 
     def load(fileName) -> dict:
         if not os.path.isfile(fileName):
+            path = os.path.dirname(fileName)
+            try:
+                print("Making the app directory: {}".format(path))
+                os.makedirs(path)
+            except OSError as err:
+                print("Maybe other app is using the name")
+                print("remove the dir or copy a server file here")
+                raise err
+
             conf = Config.default()
             with open(fileName, "w") as f:
                 f.write(json.dumps(conf, indent=2))
@@ -142,7 +151,7 @@ class Config:
         return conf
 
     def __init__(self, isDefault=False):
-        self.fileName = "./data/dispserver.json"
+        self.fileName = os.path.expanduser("~/.config/disp/dispserver.json")
         if isDefault:
             self.conff = Config.default()
             self.conf = self.conff[fd.conf.jId]
