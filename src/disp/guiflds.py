@@ -409,7 +409,7 @@ class FldEntry(GuiFld):
         self.postChg = cb
         self.fldEntry.bind("<FocusOut>", self.postChgCb)
         # maybe use fldvar.trace.add()
-        # this is always a problem 
+        # this is always a problem
 
     def postChgRemov(self):
         self.postChg = None
