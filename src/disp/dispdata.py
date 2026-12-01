@@ -1,5 +1,5 @@
 
-import units
+from disp import units
 
 
 class DispData:

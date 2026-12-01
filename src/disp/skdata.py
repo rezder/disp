@@ -2,12 +2,12 @@ import math
 import json
 import asyncio as ass
 
-import units
-from status import Status
-from status import AlarmMsg
-from dispdata import DispData
-from config import Config
-from flds import flds as ff
+from disp import units
+from disp.status import Status
+from disp.status import AlarmMsg
+from disp.dispdata import DispData
+from disp.config import Config
+from disp.flds import flds as ff
 
 
 class Alarm:

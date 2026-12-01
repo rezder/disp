@@ -4,14 +4,14 @@ from websockets.asyncio import client as wsclient
 from websockets.exceptions import InvalidStatus
 from functools import partial
 
-import state
-from displays import Displays
-from config import Config
-from skdata import SkData
-from status import Status
-import handler
-import guirequest as gr
-from jsonptr import ErrPtr
+from disp import state
+from disp.displays import Displays
+from disp.config import Config
+from disp.skdata import SkData
+from disp.status import Status
+from disp import handler
+from disp import guirequest as gr
+from disp.jsonptr import ErrPtr
 
 signalkUrl = "ws://localhost:3000/signalk/v1/stream?subscribe=none"
 #  signalkUrl = "ws://localhost:3000/signalk/v1/stream"

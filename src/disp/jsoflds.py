@@ -1,8 +1,8 @@
 import math
 
-from guiflds import Fld
-from jsonptr import Ptr, ErrPtr
-import empty
+from disp.guiflds import Fld
+from disp.jsonptr import Ptr, ErrPtr
+from disp import empty
 
 
 class ObjFld():

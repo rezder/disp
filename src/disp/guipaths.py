@@ -1,12 +1,12 @@
 import tkinter as tk
 from tkinter import messagebox
 
-import guiflds as gf
-from guijsontable import Table
-from flds import paths as pathFlds
-from guiflddefs import FldDef
-from guimenu import addWinMenuItem
-from guiflds import Fld
+from disp import guiflds as gf
+from disp.guijsontable import Table
+from disp.flds import paths as pathFlds
+from disp.guiflddefs import FldDef
+from disp.guimenu import addWinMenuItem
+from disp.guiflds import Fld
 
 
 class Path:

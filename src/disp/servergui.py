@@ -1,16 +1,16 @@
 import tkinter as tk
 import time
 
-from gui import BORDER_COLOR, BORDER_WIDTH
-import guistatus
-import guidisp
-import guimenu
-import guialarms
-import guipaths
-import guidispconf
-from guisettings import Sett
-from server import DispServer
-from flds import fldsDict as fd
+from disp.gui import BORDER_COLOR, BORDER_WIDTH
+from disp import guistatus
+from disp import guidisp
+from disp import guimenu
+from disp import guialarms
+from disp import guipaths
+from disp import guidispconf
+from disp.guisettings import Sett
+from disp.server import DispServer
+from disp.flds import fldsDict as fd
 
 
 class GuiDispServer:

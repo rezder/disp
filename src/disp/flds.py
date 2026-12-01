@@ -1,9 +1,9 @@
 
-import units
-import empty
-from guiflds import Fld, FldLink
-import guiflds as gf
-from guiflddefs import FldDef
+from disp import units
+from disp import empty
+from disp.guiflds import Fld, FldLink
+from disp import guiflds as gf
+from disp.guiflddefs import FldDef
 
 
 class flds:

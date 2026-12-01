@@ -1,9 +1,9 @@
 
-import config
-from flds import flds as ff
-from flds import fldsDict as fd
-from jsoflds import walkObj
-from guiflds import Fld
+from disp import config
+from disp.flds import flds as ff
+from disp.flds import fldsDict as fd
+from disp.jsoflds import walkObj
+from disp.guiflds import Fld
 
 
 def test(conf):

@@ -1,7 +1,7 @@
 import asyncio
 
-from status import Status
-from skdata import Alarm
+from disp.status import Status
+from disp.skdata import Alarm
 
 
 async def main():

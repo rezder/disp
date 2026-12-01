@@ -1,13 +1,13 @@
 import tkinter as tk
 import sys
 
-import guipaths as gp
-import guiflds as gf
-import guijsontable as gt
-from flds import paths as PathsFlds
-from flds import disp as DispFlds
-from flds import alarms_server as alarms
-from config import Config
+from disp import guipaths as gp
+from disp import guiflds as gf
+from disp import guijsontable as gt
+from disp.flds import paths as PathsFlds
+from disp.flds import disp as DispFlds
+from disp.flds import alarms_server as alarms
+from disp.config import Config
 
 
 def cb(path, fld, event):

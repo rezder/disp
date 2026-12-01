@@ -1,8 +1,8 @@
 import tkinter as tk
 from tkinter import messagebox
 
-import guiflds as gf
-from flds import settings as dd
+from disp import guiflds as gf
+from disp.flds import settings as dd
 
 
 class Sett:

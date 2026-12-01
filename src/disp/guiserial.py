@@ -4,8 +4,8 @@ import time
 import tkinter as tk
 from tkinter import messagebox
 
-from gui import BORDER_COLOR, BORDER_WIDTH
-from flds import flds as ff
+from disp.gui import BORDER_COLOR, BORDER_WIDTH
+from disp.flds import flds as ff
 
 
 DEFAULT_BAUDRATE = 115200

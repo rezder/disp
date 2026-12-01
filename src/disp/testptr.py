@@ -1,8 +1,8 @@
 
-from config import Config
-from jsonptr import Ptr
-from flds import flds as ff
-from flds import fldsDict as fd
+from disp.config import Config
+from disp.jsonptr import Ptr
+from disp.flds import flds as ff
+from disp.flds import fldsDict as fd
 
 
 def test(conf):

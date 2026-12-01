@@ -1,6 +1,6 @@
 
-from skdata import Buffer
-import units
+from disp.skdata import Buffer
+from disp import units
 
 
 def testBuffer(values, buffer, expectVal):

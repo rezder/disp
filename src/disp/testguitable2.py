@@ -1,9 +1,9 @@
 import tkinter as tk
 import sys
 
-import guijsontable as gt
-from flds import alarms_server as alarms
-from config import Config
+from disp import guijsontable as gt
+from disp.flds import alarms_server as alarms
+from disp.config import Config
 
 
 class TestTable:

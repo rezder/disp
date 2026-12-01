@@ -2,9 +2,9 @@ import time
 from asyncudp import create_socket as udpSocket
 import asyncio as ass
 
-from status import Status
-from dispdata import DispData
-from flds import flds as ff
+from disp.status import Status
+from disp.dispdata import DispData
+from disp.flds import flds as ff
 
 
 class Display:

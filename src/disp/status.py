@@ -1,8 +1,8 @@
 import threading
 import copy
 
-import cmd
-import state
+from disp import cmd
+from disp import state
 
 
 class AlarmMsg:

@@ -1,14 +1,14 @@
 import tkinter as tk
 from tkinter import messagebox
 
-import guiflds as gf
-from flds import fldsDict as fd
-from guijsontable import Table
-from flds import disp as df
-from guiflds import jsonOuterJoin, jsonOuterJsonSplit
-from gui import BORDER_COLOR, BORDER_WIDTH
-import guimenu
-import guiserial
+from disp import guiflds as gf
+from disp.flds import fldsDict as fd
+from disp.guijsontable import Table
+from disp.flds import disp as df
+from disp.guiflds import jsonOuterJoin, jsonOuterJsonSplit
+from disp.gui import BORDER_COLOR, BORDER_WIDTH
+from disp import guimenu
+from disp import guiserial
 
 
 class Disp:

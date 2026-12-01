@@ -1,9 +1,9 @@
 
-import udp
-import ble
-from status import Status
-from dispdata import DispData
-from flds import flds as ff
+from disp import udp
+from disp import ble
+from disp.status import Status
+from disp.dispdata import DispData
+from disp.flds import flds as ff
 
 
 class Displays:

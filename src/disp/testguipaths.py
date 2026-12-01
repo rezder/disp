@@ -1,9 +1,9 @@
 import tkinter as tk
 import sys
 
-from guipaths import Paths
-from config import Config
-from flds import flds as ff
+from disp.guipaths import Paths
+from disp.config import Config
+from disp.flds import flds as ff
 
 
 class TestPaths:

@@ -2,9 +2,9 @@ import tkinter as tk
 import tkinter.scrolledtext as scrolledtext
 from functools import partial
 
-import cmd
-import state
-from config import Config
+from disp import cmd
+from disp import state
+from disp.config import Config
 
 
 class State:

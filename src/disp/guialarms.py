@@ -1,12 +1,12 @@
 import tkinter as tk
 
-from guijsontable import Table
-from flds import alarms_server as alarms
-from config import Config
-from gui import BORDER_COLOR, BORDER_WIDTH
-from guiflds import Fld
-from status import AlarmMsg
-from flds import fldsDict as fd
+from disp.guijsontable import Table
+from disp.flds import alarms_server as alarms
+from disp.config import Config
+from disp.gui import BORDER_COLOR, BORDER_WIDTH
+from disp.guiflds import Fld
+from disp.status import AlarmMsg
+from disp.flds import fldsDict as fd
 
 
 class Alarms:

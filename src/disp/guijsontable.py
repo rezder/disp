@@ -2,8 +2,8 @@ import tkinter as tk
 from functools import partial
 import copy
 
-import guiflds as gf
-from guiflddefs import FldDef, Fld
+from disp import guiflds as gf
+from disp.guiflddefs import FldDef, Fld
 
 
 # Row = type(dict[str, gf.GuiFld]) did not work with the editor

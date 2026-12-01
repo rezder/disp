@@ -3,12 +3,12 @@ from websockets.asyncio import client as wsclient
 import json
 import asyncudp
 
-from displays import Displays
-from dispdata import DispData
-from config import Config
-from skdata import SkData
-from status import Status
-import guirequest as gr
+from disp.displays import Displays
+from disp.dispdata import DispData
+from disp.config import Config
+from disp.skdata import SkData
+from disp.status import Status
+from disp import guirequest as gr
 
 
 class Subscription:

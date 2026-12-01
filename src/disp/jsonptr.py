@@ -1,6 +1,6 @@
-
-from guiflds import Fld
 from typing import Self
+
+from disp.guiflds import Fld
 
 
 class Ptr:

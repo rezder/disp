@@ -1,5 +1,5 @@
 
-import runtests as rt
+from disp import runtests as rt
 
 
 def main():

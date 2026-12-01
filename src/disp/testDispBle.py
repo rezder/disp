@@ -1,11 +1,11 @@
 import asyncio
 import time
 
-from status import Status
-from skdata import SkData
-import ble
-from config import Config
-from dispdata import DispData
+from disp.status import Status
+from disp.skdata import SkData
+from disp import ble
+from disp.config import Config
+from disp.dispdata import DispData
 
 
 def creatDummyMsg(skData, path, value, bufSize) -> bytes:

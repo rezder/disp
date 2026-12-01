@@ -3,12 +3,12 @@ import os
 import netifaces
 import copy
 
-from flds import flds as ff
-from flds import fldsDict as fd
-from jsonptr import Ptr, ErrPtr
-from jsoflds import JsoDef, walkObj
-import empty
-import units
+from disp.flds import flds as ff
+from disp.flds import fldsDict as fd
+from disp.jsonptr import Ptr, ErrPtr
+from disp.jsoflds import JsoDef, walkObj
+from disp import empty
+from disp import units
 
 
 class Config:

@@ -2,8 +2,8 @@ import tkinter as tk
 import math
 import json
 
-from gui import BORDER_COLOR_ERR as BCE
-import empty
+from disp.gui import BORDER_COLOR_ERR as BCE
+from disp import empty
 
 
 def strJson(txt: str) -> str:

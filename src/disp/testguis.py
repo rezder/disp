@@ -1,11 +1,11 @@
 import tkinter as tk
 import sys
 
-from guisettings import Sett
-from guidispconf import Disp
-from jsonptr import ErrPtr
-from flds import settings as dd
-from config import Config
+from disp.guisettings import Sett
+from disp.guidispconf import Disp
+from disp.jsonptr import ErrPtr
+from disp.flds import settings as dd
+from disp.config import Config
 
 
 class TestGui:

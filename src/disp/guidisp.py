@@ -1,9 +1,9 @@
 import tkinter as tk
 
-from gui import BORDER_COLOR, BORDER_WIDTH
-from flds import flds as ff
-from flds import fldsDict as fd
-from config import Config
+from disp.gui import BORDER_COLOR, BORDER_WIDTH
+from disp.flds import flds as ff
+from disp.flds import fldsDict as fd
+from disp.config import Config
 
 
 class List:
