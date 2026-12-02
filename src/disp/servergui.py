@@ -158,5 +158,10 @@ class GuiDispServer:
         self.window.after(3000, self.statusLoop)
 
 
-dp = GuiDispServer()
-dp.start()
+def main():
+    dp = GuiDispServer()
+    dp.start()
+
+
+if __name__ == "__main__":
+    main()
