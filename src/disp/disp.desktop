@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Disp
+Exec=/home/rho/Python/arduino/uv/havsmolf/disp/.venv/bin/disp
+Icon=/home/rho/Python/arduino/uv/havsmolf/disp/src/disp/display.svg
+StartupNotify=true
+Terminal=false
+Type=Application
+Categories=Utility;Monitor;X-Sail
+StartupWMClass=Disp

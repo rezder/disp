@@ -1,5 +1,7 @@
 import tkinter as tk
 import time
+import os
+import ctypes
 
 from disp.gui import BORDER_COLOR, BORDER_WIDTH
 from disp import guistatus
@@ -18,7 +20,8 @@ class GuiDispServer:
     The gui of the display server.
     """
     def __init__(self):
-        self.window = tk.Tk()
+        self.window = tk.Tk(className="Disp")
+        #  Addes class name to help desktop top envirement
         self.window.title("Display Server")
         self.server = DispServer()
 
@@ -150,12 +153,33 @@ class GuiDispServer:
 
     def start(self):
         self.window.after(1000, self.statusLoop())
+        self.window.update_idletasks()  # Ensure the window is mapped on screen
+        notify_startup_complete()  # Stops the MATE spinning cursor immediately
 
         self.window.mainloop()
 
     def statusLoop(self):
         self.statusGui.updateStatus()
         self.window.after(3000, self.statusLoop)
+
+
+def notify_startup_complete():
+    """
+    Tries to notify the desktop inviroment that the app is ready
+    and it should stop spidning. if it fails it may keep spinding
+    for 25 seconds or the desktop handles it self.
+    arch mate did not for tk.
+    """
+    if "DESKTOP_STARTUP_ID" not in os.environ:
+        return  # headless check
+    lib_path = ctypes.util.find_library("gdk-3")
+    if lib_path:  # lib not installed
+        try:
+            gdk = ctypes.CDLL(lib_path)
+            gdk.gdk_init(None, None)
+            gdk.gdk_notify_startup_complete()
+        except OSError:
+            pass
 
 
 def main():
