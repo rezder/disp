@@ -1,7 +1,7 @@
 import math
 
 from disp.guiflds import Fld
-from disp.jsonptr import JsoPtr, ErrPtr
+from disp.jsoptr import JsoPtr, ErrPtr
 from disp import empty
 
 

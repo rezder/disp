@@ -5,7 +5,7 @@ import copy
 
 from disp.flds import flds as ff
 from disp.flds import fldsDict as fd
-from disp.jsonptr import JsoPtr, ErrPtr
+from disp.jsoptr import JsoPtr, ErrPtr
 from disp.jsoflds import JsoDef, walkObj
 from disp import empty
 from disp import units

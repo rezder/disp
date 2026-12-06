@@ -1,6 +1,6 @@
 
 from disp.config import Config
-from disp.jsonptr import JsoPtr
+from disp.jsoptr import JsoPtr
 from disp.flds import flds as ff
 from disp.flds import fldsDict as fd
 
