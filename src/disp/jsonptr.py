@@ -3,7 +3,10 @@ from typing import Self
 from disp.guiflds import Fld
 
 
-class Ptr:
+class JsoPtr:
+    """
+    A pointer to a exact object in a jso
+    """
     def __init__(self, flds: list[Fld], keys: list[str] = []):
         self.flds: list[Fld] = flds
         self.keys: list[str] = keys
@@ -26,7 +29,7 @@ class Ptr:
             flds.extend(o.flds)
             keys = list(self.keys)
             keys.extend(o.keys)
-        return Ptr(flds, keys)
+        return JsoPtr(flds, keys)
 
     def getLastKey(self) -> str:
         key = None
@@ -138,9 +141,12 @@ class Ptr:
 
 
 class ErrPtr:
-    def __init__(self, ptr: Ptr, value, txt: str,
+    """
+    A jsoPtr that points to and discribe a error in jso
+    """
+    def __init__(self, ptr: JsoPtr, value, txt: str,
                  isVal: bool = True,
-                 ref: Ptr = None):
+                 ref: JsoPtr = None):
         self.ptr = ptr
         self.value = value
         self.isVal = isVal

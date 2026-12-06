@@ -81,6 +81,10 @@ def compJson(json1: dict, json2: dict) -> bool:
 
 
 class Fld:
+    """
+    This field describes a general field it is before json and gui
+    and ment to be reused many places.
+    """
 
     def txtList(flds: list, size: int) -> str:
         """
@@ -141,14 +145,17 @@ class Fld:
         return o is self
 
 
-class FldLink:
+class GuiFldLink:
+    """
+    This link is used to connect to gui flds.
+    """
     def __init__(self, dpFld: Fld, linkFld: Fld, isFilter: bool = False):
         self.dpFld = dpFld
         self.linkFld = linkFld
         self.isFilter = isFilter
 
     def __repr__(self) -> str:
-        txt = "FldLink: {}->{},Filter: {}".format(self.linkFld,
+        txt = "GuiFldLink: {}->{},Filter: {}".format(self.linkFld,
                                                   self.dpFld,
                                                   self.isFilter)
         return txt
@@ -164,7 +171,7 @@ class GuiFld:
                  isMan: bool,
                  default,
                  isJson: bool,
-                 linkDef: FldLink,
+                 linkDef: GuiFldLink,
                  isKey: bool
                  ):
         self.parent = parent
@@ -433,7 +440,7 @@ class FldBool(GuiFld):
                  default: bool = False,
                  noCap: bool = False,
                  isJson: bool = True,
-                 linkDef: FldLink | None = None,
+                 linkDef: GuiFldLink | None = None,
                  isDisable: bool = False):
 
         super().__init__(parent, fld, 1, noCap, empty=empty.ok, isMan=True,
@@ -575,7 +582,7 @@ class FldOpt(GuiFld):
 
 
 class JsonFilter:
-    def __init__(self, items: dict, linkDef: FldLink):
+    def __init__(self, items: dict, linkDef: GuiFldLink):
         self.slaveFilters: list[JsonFilter] = list()
         self.items = items
         self.linkDef = linkDef
@@ -628,7 +635,7 @@ class JsonFilter:
             removes = removes.union(negSet)
         no = len(self.items)
         if no - len(removes) == 1:
-            #removes.clear()
+            #  removes.clear()
             all = set(self.items.keys())
             v = all.difference(removes).pop()
             if v != self.guiFld.get():

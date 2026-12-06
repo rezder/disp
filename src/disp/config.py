@@ -5,7 +5,7 @@ import copy
 
 from disp.flds import flds as ff
 from disp.flds import fldsDict as fd
-from disp.jsonptr import Ptr, ErrPtr
+from disp.jsonptr import JsoPtr, ErrPtr
 from disp.jsoflds import JsoDef, walkObj
 from disp import empty
 from disp import units
@@ -358,7 +358,7 @@ def valAlarms(alarm, ptr, alarms) -> list[ErrPtr]:
     return errs
 
 
-def createJsonDef() -> dict[str, JsoDef]:
+def createJsonDef() -> dict[str, JsoDef]:  # Maybe it should be in flds
     defs: dict[str, JsoDef] = dict()
     cf = JsoDef(fd.conf)
     cf.addFld(fd.paths, empty.noEmpty)
@@ -382,7 +382,7 @@ def createJsonDef() -> dict[str, JsoDef]:
     pf.addFld(ff.bufSize, empty.ok)
     pf.addFld(ff.bufFreq, empty.ok)
     defs[pf.idFld.jId] = pf
-    pathsPtr = Ptr([fd.conf, fd.paths])
+    pathsPtr = JsoPtr([fd.conf, fd.paths])
 
     bf = JsoDef(fd.bigs)
     bf.addFld(ff.pathId, empty.noEmpty, isKey=True, refPtr=pathsPtr)
@@ -401,7 +401,7 @@ def createJsonDef() -> dict[str, JsoDef]:
     vf.addFld(ff.viewId, empty.noEmpty, isKey=True)
     vf.addFld(fd.poss, empty.ok)
     defs[vf.idFld.jId] = vf
-    viewsPtr = Ptr([fd.conf, fd.views])
+    viewsPtr = JsoPtr([fd.conf, fd.views])
 
     pf = JsoDef(fd.poss)
     pf.addFld(ff.pathId, empty.noEmpty, isKey=True, refPtr=pathsPtr)
@@ -412,7 +412,7 @@ def createJsonDef() -> dict[str, JsoDef]:
     disf.addFld(ff.dispId, empty.noEmpty, isKey=True)
     disf.addFld(ff.view, empty.noEmpty, refPtr=viewsPtr)
     defs[disf.idFld.jId] = disf
-    dispPtr = Ptr([fd.conf, fd.displays])
+    dispPtr = JsoPtr([fd.conf, fd.displays])
 
     mf = JsoDef(fd.macs)
     mf.addFld(ff.dispId, empty.noEmpty, isKey=True, refPtr=dispPtr)

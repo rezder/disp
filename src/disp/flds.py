@@ -1,7 +1,7 @@
 
 from disp import units
 from disp import empty
-from disp.guiflds import Fld, FldLink
+from disp.guiflds import Fld, GuiFldLink
 from disp import guiflds as gf
 from disp.guiflddefs import FldDef
 
@@ -200,11 +200,11 @@ class paths:
                     )
 
     labelJs = FldDef(flds.label, 4, 4, gf.FldOpt,
-                     linkDef=FldLink(flds.label, flds.pathId, True),
+                     linkDef=GuiFldLink(flds.label, flds.pathId, True),
                      options=None,
                      defaultVal="COG")
     dpUnitJs = FldDef(flds.dpUnit, 4, 4, gf.FldOpt,
-                      linkDef=FldLink(flds.dpUnit, flds.pathId),
+                      linkDef=GuiFldLink(flds.dpUnit, flds.pathId),
                       options=None,
                       defaultVal=units.m)
     dis = FldDef(flds.disable, 1, 1, gf.FldBool,
@@ -220,7 +220,7 @@ class alarms_server:
                     )
 
     label = FldDef(flds.label, 4, 4, gf.FldLabel,
-                   linkDef=FldLink(flds.label, flds.pathId, False),
+                   linkDef=GuiFldLink(flds.label, flds.pathId, False),
                    options=None
                    )
 
@@ -318,5 +318,3 @@ class disp:
                  4,
                  gf.FldEntry,
                  )
-
-

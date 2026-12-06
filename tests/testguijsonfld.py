@@ -5,7 +5,7 @@ from disp import guiflds as gf
 from disp import units
 from disp.config import Config
 from disp.guiflddefs import FldDef
-from disp.guiflds import Fld, FldLink
+from disp.guiflds import Fld, GuiFldLink
 from disp.flds import paths
 from disp.flds import disp
 from disp.guiflds import compJson
@@ -66,7 +66,7 @@ def createFldDefs() -> dict[str, FldDef]:
              )
     flds[jf.jId] = FldDef(jf, 10, 5, gf.FldOpt,
                           options=None,
-                          linkDef=FldLink(flds["label"].fld, jf),
+                          linkDef=GuiFldLink(flds["label"].fld, jf),
                           defaultVal=("DBT")
                           )
     flds[disp.poss.fld.jId] = disp.poss

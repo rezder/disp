@@ -1,15 +1,20 @@
 import math
 
 from disp.guiflds import Fld
-from disp.jsonptr import Ptr, ErrPtr
+from disp.jsonptr import JsoPtr, ErrPtr
 from disp import empty
 
 
-class ObjFld():
+class JsoFld():
+    """
+    This field is used to desribe a field in json dict.
+    Json dict the object created by python after loading a
+    json file (jso or jsoObj). It allow for standard validation.
+    """
     def __init__(self,
-                 fld: Fld,  # Maybe it should be a field for Ptr
+                 fld: Fld,
                  empty: int,
-                 refPtr: Ptr,
+                 refPtr: JsoPtr,
                  isKey: bool = False
                  ):
         self.fld = fld
@@ -26,41 +31,45 @@ class ObjFld():
 
 
 class JsoDef:
+    """
+    This definition describe a dict in a jso.
+    This allow for validation of the dict in jso.
+    """
 
     def __init__(self, idFld: Fld, valCb=None):
         self.idFld = idFld
         self.isTab = idFld.isTab
-        self.allFlds: list[ObjFld] = list()
+        self.allFlds: list[JsoFld] = list()
         self.allFldIds: list[str] = list()
-        self.flds: list[ObjFld] = list()
+        self.flds: list[JsoFld] = list()
         self.keyFld = None
-        self.refs: list[ObjFld] = list()
+        self.refs: list[JsoFld] = list()
         self.cb = valCb
 
     def addFld(self, fld: Fld,
                empty: int = empty.ok,
-               refPtr: Ptr | None = None,
+               refPtr: JsoPtr | None = None,
                isKey: bool = False,
                isMan: bool = True,
                ):
-        objFld = ObjFld(fld, empty, refPtr, isKey)
+        jsoFld = JsoFld(fld, empty, refPtr, isKey)
         if isKey:
-            self.keyFld = objFld
+            self.keyFld = jsoFld
         else:
-            self.allFlds.append(objFld)
-            self.allFldIds.append(objFld.jId)
+            self.allFlds.append(jsoFld)
+            self.allFldIds.append(jsoFld.jId)
             if isMan:
-                self.flds.append(objFld)
+                self.flds.append(jsoFld)
         if refPtr is not None:
-            self.refs.append(objFld)
+            self.refs.append(jsoFld)
 
-    def validate(self, obj: dict, curPtr: Ptr) -> list[ErrPtr]:
+    def validate(self, jsobj: dict, curPtr: JsoPtr) -> list[ErrPtr]:
         errPtrs: list[ErrPtr] = list()
         curObj = None
         if self.isTab:
-            curObj = curPtr.getRow(obj)
+            curObj = curPtr.getRow(jsobj)
         else:
-            curObj = curPtr.getJsonObj(obj)
+            curObj = curPtr.getJsonObj(jsobj)
         mTxt = "Field {} is missing"
         uTxt = "{} has a unkown field: {}"
         for f in self.flds:
@@ -102,7 +111,7 @@ class JsoDef:
                     rv = curPtr.getLastKey()
                 else:
                     rv = curObj[rf.jId]
-                if rv not in rf.refPtr.getRows(obj).keys():
+                if rv not in rf.refPtr.getRows(jsobj).keys():
                     if rf is self.keyFld:
                         errPtr = ErrPtr(curPtr, None, kTxt,
                                         ref=rf.refPtr, isVal=False)
@@ -114,7 +123,7 @@ class JsoDef:
 
         if len(errPtrs) == 0 and self.cb is not None:
             if self.isTab:
-                errs = self.cb(curObj, curPtr, curPtr.getRows(obj))
+                errs = self.cb(curObj, curPtr, curPtr.getRows(jsobj))
                 errPtrs.extend(errs)
             else:
                 errs = self.cb(curObj, curPtr)
@@ -123,7 +132,7 @@ class JsoDef:
         return errPtrs
 
 
-def emptyCheck(value, f: ObjFld):
+def emptyCheck(value, f: JsoFld):
     """ Only run if no value error
     type is ok no None
     """
@@ -163,9 +172,10 @@ def keyCheck(key) -> bool:
     return isOk
 
 
-def walkObj(obj: dict, jsoDefs: dict[str, JsoDef]) -> list[Ptr]:
-    ptrList: list[Ptr] = list()
-    curPtr = Ptr([])
+def walkObj(obj: dict, jsoDefs: dict[str, JsoDef]) -> list[JsoPtr]:
+    """ Collect jsoptrs for all obejcts in jso """
+    ptrList: list[JsoPtr] = list()
+    curPtr = JsoPtr([])
     walkObj_recursiv(obj, jsoDefs, curPtr, ptrList)
 
     return ptrList
@@ -173,8 +183,8 @@ def walkObj(obj: dict, jsoDefs: dict[str, JsoDef]) -> list[Ptr]:
 
 def walkObj_recursiv(obj: dict,
                      jsoDefs: dict[str, JsoDef],
-                     curPtr: Ptr,
-                     ptrList: list[Ptr]):
+                     curPtr: JsoPtr,
+                     ptrList: list[JsoPtr]):
 
     for fid, v in obj.items():
         if type(v) is dict:

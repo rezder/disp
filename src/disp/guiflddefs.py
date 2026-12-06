@@ -2,7 +2,7 @@ import tkinter as tk
 
 from disp import empty
 from disp import guiflds as gf
-from disp.guiflds import Fld, FldLink
+from disp.guiflds import Fld, GuiFldLink
 
 
 class FldDef:
@@ -13,7 +13,7 @@ class FldDef:
                  fldClass,
                  isVis: bool = True,
                  options:  list | None = None,
-                 linkDef: FldLink | None = None,
+                 linkDef: GuiFldLink | None = None,
                  defaultVal=None,
                  empty: int = empty.ok,
                  isMan: bool = True,
