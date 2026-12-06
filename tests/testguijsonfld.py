@@ -8,7 +8,7 @@ from disp.guiflddefs import FldDef
 from disp.guiflds import Fld, GuiFldLink
 from disp.flds import paths
 from disp.flds import disp
-from disp.guiflds import compJson
+from disp.jsoflds import jsoComp
 
 
 def createFldDefs() -> dict[str, FldDef]:
@@ -25,7 +25,7 @@ def createFldDefs() -> dict[str, FldDef]:
              "Sh Str",
              str,
              toStr=str,
-             fromStr=gf.strJson,
+             fromStr=gf.strRaise,
              )
     flds[jf.jId] = FldDef(jf, 8, 5, gf.FldEntry)
     flds["manda"] = FldDef(jf, 8, 5, gf.FldEntry, isMan=False)
@@ -104,7 +104,7 @@ class TestFlds:
              "thk": 3}
         gfld.show(d)
         dout = gfld.get()
-        if not compJson(d, dout):
+        if not jsoComp(d, dout):
             print("Error object: {}\n differ from {}".format(d, dout))
 
     def testPathsFlds(self):

@@ -6,78 +6,10 @@ from disp.gui import BORDER_COLOR_ERR as BCE
 from disp import empty
 
 
-def strJson(txt: str) -> str:
+def strRaise(txt: str) -> str:
     if txt == "":
         raise ValueError()
     return txt
-
-
-def jsonInerJoin(json1: dict, json2: dict) -> dict:
-    res = dict()
-    for k1, item1 in json1.items():
-        resItem = dict(item1.items())
-        if k1 in json2.keys():
-            item2 = json2[k1]
-            for h, v in item2.items():
-                if h not in resItem.keys():
-                    resItem[h] = v
-            res[k1] = resItem
-
-    return res
-
-
-def jsonOuterJoin(json1: dict, json2: dict, default: dict) -> dict:
-    res = dict()
-    for k1, item1 in json1.items():
-        resItem = dict(item1.items())
-        if k1 in json2.keys():
-            item2 = json2[k1]
-            for h, v in item2.items():
-                if h not in resItem.keys():
-                    resItem[h] = v
-                else:
-                    newHead = "t2|"+h
-                    resItem[newHead] = v
-        else:
-            for h, v in default.items():
-                if h not in resItem.keys():
-                    resItem[h] = v
-        res[k1] = resItem
-    return res
-
-
-def jsonOuterJsonSplit(json: dict, default: dict) -> tuple[dict, dict]:
-    res1 = dict()
-    res2 = dict()
-    for k, item in json.items():
-        r1 = dict()
-        r2 = dict()
-        is2 = False
-        for f, v in item.items():
-            if f in default.keys():
-                r2[f] = v
-                if v != default[f]:
-                    is2 = True
-            else:
-                r1[f] = v
-        if is2:
-            res2[k] = r2
-        res1[k] = r1
-    return res1, res2
-
-
-def compJson(json1: dict, json2: dict) -> bool:
-    isEqual = True
-    for k, v in json1.items():
-        if json2[k] != v:
-            isEqual = False
-            break
-    if isEqual:
-        for k, v in json2.items():
-            if json1[k] != v:
-                isEqual = False
-                break
-    return isEqual
 
 
 class Fld:
@@ -85,21 +17,6 @@ class Fld:
     This field describes a general field it is before json and gui
     and ment to be reused many places.
     """
-
-    def txtList(flds: list, size: int) -> str:
-        """
-        Returns a nice list flds as a string.
-        :param flds: The fld list
-        :param size: The size of headers used
-        0 1 2 2 biggest
-        :return: udpDisplay/bleDisplay/None
-        """
-        tl = ""
-        for f in flds:
-            tl = tl + f.getStr(size)+","
-        tl = tl[:-1]
-        return tl
-
     def __init__(self,
                  jId: str,
                  header: str,
@@ -144,6 +61,20 @@ class Fld:
     def __eq__(self, o):
         return o is self
 
+    def txtList(flds: list, size: int) -> str:
+        """
+        Returns a nice list flds as a string.
+        :param flds: The fld list
+        :param size: The size of headers used
+        0 1 2 2 biggest
+        :return: udpDisplay/bleDisplay/None
+        """
+        tl = ""
+        for f in flds:
+            tl = tl + f.getStr(size)+","
+        tl = tl[:-1]
+        return tl
+
 
 class GuiFldLink:
     """
@@ -156,8 +87,8 @@ class GuiFldLink:
 
     def __repr__(self) -> str:
         txt = "GuiFldLink: {}->{},Filter: {}".format(self.linkFld,
-                                                  self.dpFld,
-                                                  self.isFilter)
+                                                     self.dpFld,
+                                                     self.isFilter)
         return txt
 
 
@@ -257,7 +188,7 @@ class GuiFld:
         translate the string value if possible and
         retuns it. Even if validated this function
         may fails in case of optional int.
-        str will never fail use strJson
+        str will never fail use strRaise
         :raises: ValueError if translation fails
         """
         data = None

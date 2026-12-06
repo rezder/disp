@@ -6,7 +6,7 @@ import copy
 from disp.flds import flds as ff
 from disp.flds import fldsDict as fd
 from disp.jsoptr import JsoPtr, ErrPtr
-from disp.jsoflds import JsoDef, walkObj
+from disp.jsoflds import JsoDef, jsoWalk
 from disp import empty
 from disp import units
 
@@ -308,7 +308,7 @@ class Config:
 
     def validate(self) -> tuple[str, list[ErrPtr]]:
         errList: list[ErrPtr] = list()
-        ptrs = walkObj(self.conff, self.jsoDefs)
+        ptrs = jsoWalk(self.conff, self.jsoDefs)
         for ptr in ptrs:
             errs = self.jsoDefs[ptr.lastFld.jId].validate(self.conff, ptr)
             errList.extend(errs)

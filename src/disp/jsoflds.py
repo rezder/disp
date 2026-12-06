@@ -5,6 +5,74 @@ from disp.jsoptr import JsoPtr, ErrPtr
 from disp import empty
 
 
+def jsoComp(json1: dict, json2: dict) -> bool:
+    isEqual = True
+    for k, v in json1.items():
+        if json2[k] != v:
+            isEqual = False
+            break
+    if isEqual:
+        for k, v in json2.items():
+            if json1[k] != v:
+                isEqual = False
+                break
+    return isEqual
+
+
+def jsoInerJoin(json1: dict, json2: dict) -> dict:
+    res = dict()
+    for k1, item1 in json1.items():
+        resItem = dict(item1.items())
+        if k1 in json2.keys():
+            item2 = json2[k1]
+            for h, v in item2.items():
+                if h not in resItem.keys():
+                    resItem[h] = v
+            res[k1] = resItem
+
+    return res
+
+
+def jsoOuterJoin(json1: dict, json2: dict, default: dict) -> dict:
+    res = dict()
+    for k1, item1 in json1.items():
+        resItem = dict(item1.items())
+        if k1 in json2.keys():
+            item2 = json2[k1]
+            for h, v in item2.items():
+                if h not in resItem.keys():
+                    resItem[h] = v
+                else:
+                    newHead = "t2|"+h
+                    resItem[newHead] = v
+        else:
+            for h, v in default.items():
+                if h not in resItem.keys():
+                    resItem[h] = v
+        res[k1] = resItem
+    return res
+
+
+def jsoOuterJsonSplit(json: dict, default: dict) -> tuple[dict, dict]:
+    res1 = dict()
+    res2 = dict()
+    for k, item in json.items():
+        r1 = dict()
+        r2 = dict()
+        is2 = False
+        for f, v in item.items():
+            if f in default.keys():
+                r2[f] = v
+                if v != default[f]:
+                    is2 = True
+            else:
+                r1[f] = v
+        if is2:
+            res2[k] = r2
+        res1[k] = r1
+    return res1, res2
+
+
 class JsoFld():
     """
     This field is used to desribe a field in json dict.
@@ -132,6 +200,39 @@ class JsoDef:
         return errPtrs
 
 
+def jsoWalk(obj: dict, jsoDefs: dict[str, JsoDef]) -> list[JsoPtr]:
+    """ Collect jsoptrs for all obejcts in jso """
+    ptrList: list[JsoPtr] = list()
+    curPtr = JsoPtr([])
+    jsoWalk_recursiv(obj, jsoDefs, curPtr, ptrList)
+
+    return ptrList
+
+
+def jsoWalk_recursiv(obj: dict,
+                     jsoDefs: dict[str, JsoDef],
+                     curPtr: JsoPtr,
+                     ptrList: list[JsoPtr]):
+
+    for fid, v in obj.items():
+        if type(v) is dict:
+            if fid in jsoDefs.keys():
+                dictFld = jsoDefs[fid].idFld
+                if dictFld.isTab:
+                    #  TODO what about empty tables I can catch them here
+                    for key in obj[fid].keys():
+                        curKeyPtr = curPtr + dictFld + key
+                        ptrList.append(curKeyPtr)
+                        jsoWalk_recursiv(obj[fid][key],
+                                         jsoDefs, curKeyPtr, ptrList)
+                else:
+                    curPtr = curPtr + dictFld
+                    ptrList.append(curPtr)
+                    jsoWalk_recursiv(obj[fid], jsoDefs, curPtr, ptrList)
+            else:
+                raise Exception("Missing obj: {}".format(fid))
+
+
 def emptyCheck(value, f: JsoFld):
     """ Only run if no value error
     type is ok no None
@@ -170,36 +271,3 @@ def keyCheck(key) -> bool:
     elif len(key) == 0:
         isOk = False
     return isOk
-
-
-def walkObj(obj: dict, jsoDefs: dict[str, JsoDef]) -> list[JsoPtr]:
-    """ Collect jsoptrs for all obejcts in jso """
-    ptrList: list[JsoPtr] = list()
-    curPtr = JsoPtr([])
-    walkObj_recursiv(obj, jsoDefs, curPtr, ptrList)
-
-    return ptrList
-
-
-def walkObj_recursiv(obj: dict,
-                     jsoDefs: dict[str, JsoDef],
-                     curPtr: JsoPtr,
-                     ptrList: list[JsoPtr]):
-
-    for fid, v in obj.items():
-        if type(v) is dict:
-            if fid in jsoDefs.keys():
-                dictFld = jsoDefs[fid].idFld
-                if dictFld.isTab:
-                    #  TODO what about empty tables I can catch them here
-                    for key in obj[fid].keys():
-                        curKeyPtr = curPtr + dictFld + key
-                        ptrList.append(curKeyPtr)
-                        walkObj_recursiv(obj[fid][key],
-                                         jsoDefs, curKeyPtr, ptrList)
-                else:
-                    curPtr = curPtr + dictFld
-                    ptrList.append(curPtr)
-                    walkObj_recursiv(obj[fid], jsoDefs, curPtr, ptrList)
-            else:
-                raise Exception("Missing obj: {}".format(fid))

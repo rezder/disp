@@ -5,7 +5,7 @@ from disp import guiflds as gf
 from disp.flds import fldsDict as fd
 from disp.guijsontable import Table
 from disp.flds import disp as df
-from disp.guiflds import jsonOuterJoin, jsonOuterJsonSplit
+from disp.jsoflds import jsoOuterJoin, jsoOuterJsonSplit
 from disp.gui import BORDER_COLOR, BORDER_WIDTH
 from disp import guimenu
 from disp import guiserial
@@ -190,7 +190,7 @@ class Disp:
         fldsJson = {jId: views}
         self.dispTab.setTabFldsJson(fldsJson)
         if len(disps) != 0:
-            tab = jsonOuterJoin(disps, macs, self.macsDefaults)
+            tab = jsoOuterJoin(disps, macs, self.macsDefaults)
             self.dispTab.show(tab)
         else:
             self.dispTab.removeRows()
@@ -241,7 +241,7 @@ class Disp:
                 self.switchView(curKey)
         if isOk:
             tab = self.dispTab.get()[0]
-            disps, macs = jsonOuterJsonSplit(tab, self.macsDefaults)
+            disps, macs = jsoOuterJsonSplit(tab, self.macsDefaults)
             views = self.viewTab.get()[0]
             errTxt, errPtrs = self.confSaveFn(disps, macs, views)
             if len(errPtrs) != 0:

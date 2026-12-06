@@ -2,7 +2,7 @@
 from disp import config
 from disp.flds import flds as ff
 from disp.flds import fldsDict as fd
-from disp.jsoflds import walkObj
+from disp.jsoflds import jsoWalk
 from disp.guiflds import Fld
 
 
@@ -22,12 +22,12 @@ def test(conf):
 
 
 def main():
-    conf = config.Config(isDefault=False)  # TODO change to TRUE
+    conf = config.Config(isDefault=True)
     # for stable results
     #  TODO make test conf with errrors filename is hardcoded in init
     test(conf)
     conff = config.Config.load("./data/testserver.json")
-    ptrs = walkObj(conff, conf.jsoDefs)
+    ptrs = jsoWalk(conff, conf.jsoDefs)
     print(len(ptrs))
     errs = list()
     for ptr in ptrs:

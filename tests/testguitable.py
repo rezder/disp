@@ -3,6 +3,7 @@ import sys
 
 from disp import guipaths as gp
 from disp import guiflds as gf
+from disp.jsoflds import jsoComp, jsoInerJoin, jsoOuterJoin
 from disp import guijsontable as gt
 from disp.flds import paths as PathsFlds
 from disp.flds import disp as DispFlds
@@ -37,7 +38,7 @@ class TestTable:
         path2, jsonObj2 = self.row.get()
         if path2 != path:
             print("failed there should be no change")
-        if not gf.compJson(jsonObj2, self.jsonObj[path]):
+        if not jsoComp(jsonObj2, self.jsonObj[path]):
             print("failed there should be no change")
 
         self.row.mainFrame.pack()
@@ -63,7 +64,7 @@ class TestTable:
                 if k not in jsonObj:
                     print("Error key is missing: {}".format(k))
                 else:
-                    if not gf.compJson(v, jsonObjDel[k]):
+                    if not jsoComp(v, jsonObjDel[k]):
                         print("Error on key:{}".format(k))
 
         tab = self.conf.viewsGetView("Default")
@@ -76,18 +77,18 @@ class TestTable:
         self.tabTable.mainFrame.pack()
         self.tabTable.show(tab)
         tabNew, _, _, _ = self.tabTable.get()
-        if not gf.compJson(tab, tabNew):
+        if not jsoComp(tab, tabNew):
             print("tab old:")
             print(tab)
             print("tab new:")
             print(tabNew)
             print("Error prime table does not match")
-        print(gf.jsonInerJoin(self.alarmsJson, self.pathsJson))
-        print(gf.jsonInerJoin(self.bigsJson, self.pathsJson))
+        print(jsoInerJoin(self.alarmsJson, self.pathsJson))
+        print(jsoInerJoin(self.bigsJson, self.pathsJson))
         df = {PathsFlds.limit.fld.jId: 0,
               PathsFlds.dpUnit.fld.jId: 1,
               PathsFlds.dec.fld.jId: 0}
-        print(gf.jsonOuterJoin(self.pathsJson, bigsJson, df))
+        print(jsoOuterJoin(self.pathsJson, bigsJson, df))
 
         tabFlds = [alarms.pathId, alarms.label, alarms.min,
                    alarms.val, alarms.max, alarms.dis]
