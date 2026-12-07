@@ -1,6 +1,6 @@
 from typing import Self
 
-from disp.guiflds import Fld
+from disp.fld import Fld
 
 
 class JsoPtr:

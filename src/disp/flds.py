@@ -1,7 +1,8 @@
 
 from disp import units
 from disp import empty
-from disp.guiflds import Fld, GuiFldLink
+from disp.fld import Fld
+from disp.guiflds import GuiFldLink
 from disp import guiflds as gf
 from disp.guiflddefs import FldDef
 

@@ -3,7 +3,7 @@ from disp import config
 from disp.flds import flds as ff
 from disp.flds import fldsDict as fd
 from disp.jsoflds import jsoWalk
-from disp.guiflds import Fld
+from disp.fld import Fld
 
 
 def test(conf):

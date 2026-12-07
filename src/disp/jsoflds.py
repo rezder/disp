@@ -1,6 +1,6 @@
 import math
 
-from disp.guiflds import Fld
+from disp.fld import Fld
 from disp.jsoptr import JsoPtr, ErrPtr
 from disp import empty
 

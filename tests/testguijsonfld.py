@@ -5,7 +5,8 @@ from disp import guiflds as gf
 from disp import units
 from disp.config import Config
 from disp.guiflddefs import FldDef
-from disp.guiflds import Fld, GuiFldLink
+from disp.fld import Fld
+from disp.guiflds import GuiFldLink
 from disp.flds import paths
 from disp.flds import disp
 from disp.jsoflds import jsoComp
@@ -78,7 +79,7 @@ class TestFlds:
 
     def __init__(self):
         self.fldDefs = createFldDefs()
-        self.flds: dict[str, gf.Fld] = dict()
+        self.flds: dict[str, Fld] = dict()
         self.window = tk.Tk()
         self.window.title("Test table")
         if paths.dec != paths.dec:

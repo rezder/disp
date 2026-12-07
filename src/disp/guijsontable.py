@@ -3,7 +3,8 @@ from functools import partial
 import copy
 
 from disp import guiflds as gf
-from disp.guiflddefs import FldDef, Fld
+from disp.fld import Fld
+from disp.guiflddefs import FldDef
 
 
 # Row = type(dict[str, gf.GuiFld]) did not work with the editor

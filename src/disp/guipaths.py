@@ -6,7 +6,7 @@ from disp.guijsontable import Table
 from disp.flds import paths as pathFlds
 from disp.guiflddefs import FldDef
 from disp.guimenu import addWinMenuItem
-from disp.guiflds import Fld
+from disp.fld import Fld
 
 
 class Path:

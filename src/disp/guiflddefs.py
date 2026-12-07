@@ -2,7 +2,8 @@ import tkinter as tk
 
 from disp import empty
 from disp import guiflds as gf
-from disp.guiflds import Fld, GuiFldLink
+from disp.fld import Fld
+from disp.guiflds import GuiFldLink
 
 
 class FldDef:
