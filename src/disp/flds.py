@@ -246,8 +246,12 @@ class alarms_server:
                  empty=empty.noNaN,
                  isMan=False)
 
-    dis = FldDef(flds.disable, 1, 1, gf.FldBool,
-                 defaultVal=False, isJson=False)
+    dis = FldDef(flds.disable,
+                 1,
+                 1,
+                 gf.FldBool,
+                 defaultVal=False,
+                 isJson=False)
 
 
 class settings:

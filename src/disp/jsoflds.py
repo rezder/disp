@@ -77,13 +77,15 @@ class JsoFld():
     """
     This field is used to desribe a field in json dict.
     Json dict the object created by python after loading a
-    json file (jso or jsoObj). It allow for standard validation.
+    json file (jso or jsoObj). It allow for standard validation of
+    file before save and after load.
     """
-    def __init__(self,
+    def __init__(self,  # could have parent fld
                  fld: Fld,
                  empty: int,
                  refPtr: JsoPtr,
                  isKey: bool = False
+                 #  add is man
                  ):
         self.fld = fld
         self.empty = empty
@@ -105,8 +107,8 @@ class JsoDef:
     """
 
     def __init__(self, idFld: Fld, valCb=None):
-        self.idFld = idFld
-        self.isTab = idFld.isTab
+        self.idFld = idFld  # It could be jsoFld only root does not exist
+        self.isTab = idFld.isTab  # currently, and it is not checked for man.
         self.allFlds: list[JsoFld] = list()
         self.allFldIds: list[str] = list()
         self.flds: list[JsoFld] = list()

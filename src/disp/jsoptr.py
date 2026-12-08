@@ -92,6 +92,7 @@ class JsoPtr:
                 jsonObj = jsonObj[f.jId]
                 if f.isDict and f.isTab and keyIx < len(keys):
                     jsonObj = jsonObj[self.keys[keyIx]]
+
         return jsonObj
 
     def getJsonObj(self, jsonObj: dict) -> dict:

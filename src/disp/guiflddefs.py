@@ -3,24 +3,23 @@ import tkinter as tk
 from disp import empty
 from disp import guiflds as gf
 from disp.fld import Fld
-from disp.guiflds import GuiFldLink
 
 
 class FldDef:
     def __init__(self,
                  fld: Fld,
-                 width: int,
-                 shortWidth: int,
+                 width: int,  # Content width Maybe on Fld
+                 shortWidth: int,  # Mayby on fld
                  fldClass,
                  isVis: bool = True,
-                 options:  list | None = None,
-                 linkDef: GuiFldLink | None = None,
+                 options:  list | None = None,  # X maybe all the way to fld
+                 linkDef: gf.GuiFldLink | None = None,
                  defaultVal=None,
-                 empty: int = empty.ok,
-                 isMan: bool = True,
-                 isJson: bool = True,
+                 empty: int = empty.ok,  # Y
+                 isMan: bool = True,     # Y
+                 isJson: bool = True,  # X
                  isDisable: bool = False,
-                 isKey: bool = False
+                 isKey: bool = False  # Y
                  ):
         self.fld = fld
         self.width = width
@@ -35,7 +34,7 @@ class FldDef:
         self.isJson = isJson
         self.isDisable = isDisable
         self.isKey = isKey
-        self.delkeys: list[str] = list()
+        self.delkeys: list[str] = list()  # What is this
 
     def __eq__(self, o):
         return o is self

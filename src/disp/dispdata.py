@@ -30,7 +30,7 @@ class DispData:
                          self.decimals,
                          self.label,
                          units.shortTxt(self.units),
-                         self.valueTxt,
+                         self.valueTxt.encode("ascii"),
                          self.sign,
                          self.isAlarm)
         return txt

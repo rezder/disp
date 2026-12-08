@@ -71,6 +71,7 @@ def testPathCreateMsg(skData: SkData, status: Status, conf: Config):
     exp = 7.0
     pos = 2
     testPathNoBuffer(path, value, exp, pos, skData)
+
     path = "navigation.courseRhumbline.nextPoint.ID"
     value = "016"
     exp = "016"
@@ -82,16 +83,19 @@ def testPathCreateMsg(skData: SkData, status: Status, conf: Config):
     pos = 3
     exp = 13.6
     testPathBuffer(path, values, exp, pos, skData)
+
     path = "navigation.speedOverGround"
     values = [None, None, None, None]
     pos = 3
     exp = None
     testPathBuffer(path, values, exp, pos, skData)
+
     path = "navigation.courseOverGroundTrue"
     values = [3.12, 3.12, 3.14, 3.14]
     pos = 0
     exp = 179
     testPathBuffer(path, values, exp, pos, skData)
+
     skData.clearBuffers()
     values = [6.24, 6.24, 0, 0]
     pos = 0
