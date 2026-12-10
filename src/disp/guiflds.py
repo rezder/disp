@@ -15,9 +15,14 @@ def strRaise(txt: str) -> str:
 
 class GuiFldLink:
     """
-    This link is used to connect to gui flds.
+    This link is used to connect to TkFlds.
     """
     def __init__(self, dpFld: Fld, linkFld: Fld, isFilter: bool = False):
+        """
+        :param dpFld: The field to display from the linked dict
+        :param linkFld: The field that provide the foreign key
+        :return: Returns the link
+        """
         self.dpFld = dpFld
         self.linkFld = linkFld
         self.isFilter = isFilter

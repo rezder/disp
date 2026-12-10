@@ -17,7 +17,7 @@ class FldDef:
                  defaultVal=None,
                  empty: int = empty.ok,  # Y
                  isMan: bool = True,     # Y
-                 isJson: bool = True,  # X
+                 isJson: bool = True,  # should be here
                  isDisable: bool = False,
                  isKey: bool = False  # Y
                  ):

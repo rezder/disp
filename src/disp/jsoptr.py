@@ -24,7 +24,7 @@ class JsoPtr:
             flds = list(self.flds)
             keys = list(self.keys)
             flds.append(o)
-        else:
+        else:  # Assume it is JsoPtr
             flds = list(self.flds)
             flds.extend(o.flds)
             keys = list(self.keys)
@@ -39,15 +39,6 @@ class JsoPtr:
         else:
             raise Exception("No keys")
         return key
-
-    def isTab(self) -> bool:  # TODO remove when no longer used
-        res = False
-        for ix in reversed(range(len(self.flds))):
-            if self.flds[ix].isDict:
-                if self.flds[ix].isTab:
-                    res = True
-                break
-        return res
 
     def getValue(self, jsonObj: dict):
         if self.lastFld.isDict:

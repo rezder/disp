@@ -104,6 +104,9 @@ class JsoDef:
     """
     This definition describe a dict in a jso.
     This allow for validation of the dict in jso.
+    TODO replace ddFlds add the flds from FLD and JsoFld
+    (JsoFld.empty(boolean only),JsoFld.isMan, Fld.jId,Fld.header,
+    Fld.shortHeader Fld.isTab(remove it))
     """
 
     def __init__(self, idFld: Fld, valCb=None):
