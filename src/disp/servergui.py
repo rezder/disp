@@ -10,7 +10,7 @@ from disp import guipaths
 from disp import guidispconf
 from disp.guisettings import Sett
 from disp.server import DispServer
-from disp.flds import fldsDict as fd
+from disp.jdicts import jDicts as jd
 
 
 class GuiDispServer:
@@ -77,7 +77,7 @@ class GuiDispServer:
         # Paths
         pathsFrame, pathsWin = guimenu.addWinMenuItem(self.window,
                                                       menuSettings,
-                                                      fd.paths.header
+                                                      jd.paths.header
                                                       )
         self.pathsGui = guipaths.Paths(pathsWin,
                                        pathsFrame,
@@ -88,7 +88,7 @@ class GuiDispServer:
         # Displays conf
         dispsFrame, dispsWin = guimenu.addWinMenuItem(self.window,
                                                       menuSettings,
-                                                      fd.displays.header)
+                                                      jd.displays.header)
         self.dispsGui = guidispconf.Disp(dispsWin,
                                          dispsFrame,
                                          self.logger,

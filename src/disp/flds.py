@@ -109,19 +109,11 @@ class flds:
                  "Dis Sub",
                  bool
                  )
-
-
-class fldsDict:
-
-    conf = Fld("conf", "Server Configuration", "Conf", dict)
-
-    paths = Fld("paths", "Paths", "Paths", dict, isTab=True)
-    bigs = Fld("bigs", "Bigs", "Bigs", dict, isTab=True)
-    alarms = Fld("alarms", "Alarms", "Alarms", dict, isTab=True)
-    views = Fld("views", "Views", "Views", dict, isTab=True)
-    poss = Fld("poss", "Positions", "Poss", dict, isTab=True)
-    displays = Fld("displays", "Displays", "Displays", dict, isTab=True)
-    macs = Fld("macs", "MAC Addresses", "MACs", dict, isTab=True)
+    poss = Fld("poss",
+               "Positions",
+               "Poss",
+               dict  # This is slave field
+               )
 
 
 class paths:
@@ -305,7 +297,7 @@ class disp:
                     isKey=True,
                     empty=empty.noEmpty)
 
-    poss = FldDef(fldsDict.poss,
+    poss = FldDef(flds.poss,
                   10,
                   4,
                   gf.FldLabel,

@@ -1,8 +1,8 @@
 import math
 
 from disp.fld import Fld
-from disp.jsoptr import JsoPtr, ErrPtr
 from disp import empty
+from typing import Self
 
 
 def jsoComp(json1: dict, json2: dict) -> bool:
@@ -84,8 +84,8 @@ class JsoFld():
                  fld: Fld,
                  empty: int,
                  refPtr: JsoPtr,
-                 isKey: bool = False
-                 #  add is man
+                 isKey: bool = False,
+                 isMan: bool = True
                  ):
         self.fld = fld
         self.empty = empty
@@ -100,23 +100,36 @@ class JsoFld():
                           self.refPtr, self.isKey)
 
 
-class JsoDef:
+class JsoDict:
     """
     This definition describe a dict in a jso.
     This allow for validation of the dict in jso.
     TODO replace ddFlds add the flds from FLD and JsoFld
-    (JsoFld.empty(boolean only),JsoFld.isMan, Fld.jId,Fld.header,
-    Fld.shortHeader Fld.isTab(remove it))
+    (Fld.isTab(remove it))
     """
 
-    def __init__(self, idFld: Fld, valCb=None):
-        self.idFld = idFld  # It could be jsoFld only root does not exist
-        self.isTab = idFld.isTab  # currently, and it is not checked for man.
+    def __init__(self,
+                 jId: str,
+                 header: str,
+                 shortHeader: str,
+                 isEmptyOk: bool = True,
+                 isTab: bool = False,
+                 isMan: bool = True,
+                 valCb=None):
+        self.jId = jId
+        self.header = header
+        self.shortHeader = shortHeader
+        self.isEmptyOk = isEmptyOk
+        self.isTab = isTab
+        self.isMan = isMan
+
         self.allFlds: list[JsoFld] = list()
-        self.allFldIds: list[str] = list()
-        self.flds: list[JsoFld] = list()
-        self.keyFld = None
-        self.refs: list[JsoFld] = list()
+        self.allDicts: list[Self] = list()
+        self.allIds: list[str] = list()
+        self.manFlds: list[JsoFld] = list()
+        self.manDicts: list[Self] = list()
+        self.keyFld: JsoFld | None = None
+        self.refFlds: list[JsoFld] = list()
         self.cb = valCb
 
     def addFld(self, fld: Fld,
@@ -125,16 +138,106 @@ class JsoDef:
                isKey: bool = False,
                isMan: bool = True,
                ):
-        jsoFld = JsoFld(fld, empty, refPtr, isKey)
+        jsoFld = JsoFld(fld, empty, refPtr, isKey, isMan)
         if isKey:
             self.keyFld = jsoFld
         else:
             self.allFlds.append(jsoFld)
-            self.allFldIds.append(jsoFld.jId)
+            self.allIds.append(jsoFld.jId)
             if isMan:
-                self.flds.append(jsoFld)
+                self.manFlds.append(jsoFld)
         if refPtr is not None:
-            self.refs.append(jsoFld)
+            self.refFlds.append(jsoFld)
+
+    def addDict(self, jsoDict: Self):
+        self.allDicts.append(jsoDict)
+        self.allIds.append(jsoDict.jId)
+        if jsoDict.isMan:
+            self.manDicts.append(jsoDict)
+
+    def validate_Flds(self, curObj,
+                      curPtr: JsoPtr,
+                      errPtrs: list[ErrPtr]) -> list[ErrPtr]:
+        mTxt = "@@ is missing: {}"
+        uTxt = "@@ has a unkown field: {}"
+        for f in self.manFlds:
+            if f.jId not in curObj.keys():
+                errPtr = ErrPtr([curPtr + [f.fld]],
+                                mTxt.format(f.fld.shortHeader))
+                errPtrs.append(errPtr)
+        for fd in self.manDicts:
+            if fd.jId not in curObj.keys():  # missing table or dict
+                errPtr = ErrPtr([curPtr], mTxt.format(fd.shortHeader))
+                errPtrs.append(errPtr)
+        for fid in curObj.keys():
+            if fid not in self.allIds:
+                errPtr = ErrPtr([curPtr], uTxt.format(fid))
+                errPtrs.append(errPtr)
+        return errPtrs
+
+    def validate_FldsContent(self, curObj,
+                             curPtr: JsoPtr,
+                             errPtrs: list[ErrPtr]) -> list[ErrPtr]:
+        kTxt = "The key: @@ contain illegal value!"
+        mTxt = "@@ contains illegal value: {} in {}!"
+        empTxt = "@@ has a empty {}!"
+        empJdTxt = "@@ is empty!"
+        if self.isTab:
+            key = curPtr.getLastKey()
+            if not keyCheck(key):
+                errPtr = ErrPtr([curPtr], kTxt)
+                errPtrs.append(errPtr)
+
+        for f in self.allFlds:
+            if f.jId in curObj.keys():
+                value = curObj[f.jId]
+                txtValue = "{}".format(value)
+                if not valueCheckJsoFld(value, f):
+                    errPtr = ErrPtr([curPtr + [f.fld]],
+                                    mTxt.format(txtValue, f.fld.shortHeader))
+                    errPtrs.append(errPtr)
+                else:
+                    if not emptyCheckJsoFld(value, f):
+                        errPtr = ErrPtr([curPtr + [f.fld]],
+                                        empTxt.format(f.fld.shortHeader))
+                        errPtrs.append(errPtr)
+
+        for fd in self.allDicts:
+            if fd.jId in curObj.keys():
+                value = curObj[fd.jId]
+                txtValue = "{}".format(value)
+                if not valueCheckJsoDict(value, fd):  # is dict
+                    errPtr = ErrPtr([curPtr],
+                                    mTxt.format(txtValue, fd.shortHeader))
+                    errPtrs.append(errPtr)
+                else:
+                    if not emptyCheckJsoDict(value, fd):
+                        errPtr = ErrPtr([curPtr + fd], empJdTxt)
+                        errPtrs.append(errPtr)
+        return errPtrs
+
+    def validate_RefFlds(self, curObj,
+                         curPtr: JsoPtr,
+                         jso: dict,
+                         errPtrs: list[ErrPtr]) -> list[ErrPtr]:
+        kTxt = "@@ is missing from @@"
+        mTxt = "{@@ has a {} with a value: {} missing from @@"
+        for rf in self.refFlds:
+            rv = None
+            if rf is self.keyFld:
+                rv = curPtr.getLastKey()
+            else:
+                rv = curObj[rf.jId]
+            if rv not in rf.refPtr.getRows(jso).keys():
+                if rf is self.keyFld:
+                    errPtr = ErrPtr([curPtr, rf.refPtr], kTxt)
+                    errPtrs.append(errPtr)
+                else:
+                    errPtr = ErrPtr([curPtr+[rf.fld], rf.refPtr],
+                                    mTxt.format(rf.fld.shortHeader, rv))
+                    errPtrs.append(errPtr)
+
+        return errPtrs
 
     def validate(self, jsobj: dict, curPtr: JsoPtr) -> list[ErrPtr]:
         errPtrs: list[ErrPtr] = list()
@@ -143,56 +246,13 @@ class JsoDef:
             curObj = curPtr.getRow(jsobj)
         else:
             curObj = curPtr.getJsonObj(jsobj)
-        mTxt = "Field {} is missing"
-        uTxt = "{} has a unkown field: {}"
-        for f in self.flds:
-            if f.jId not in curObj.keys():
-                errPtr = ErrPtr(curPtr + f.fld, None, mTxt, isVal=False)
-                errPtrs.append(errPtr)
-        for fid in curObj.keys():
-            if fid not in self.allFldIds:
-                errPtr = ErrPtr(curPtr, fid, uTxt)
-                errPtrs.append(errPtr)
 
-        kTxt = "Field: {} contain illegal value!"
-        mTxt = "Field: {} contains illegal value: {}"
-        if self.isTab:
-            key = curPtr.getLastKey()
-            if not keyCheck(key):
-                errPtr = ErrPtr(curPtr, None, kTxt, isVal=False)
-                errPtrs.append(errPtr)
-        for f in self.allFlds:
-            if f.jId in curObj.keys():
-                value = curObj[f.jId]
-                txtValue = "{}".format(value)
-                if not valueCheck(value, f.fld):
-                    errPtr = ErrPtr(curPtr + f.fld,
-                                    txtValue, mTxt, isVal=True)
-                    errPtrs.append(errPtr)
-                else:
-                    if not emptyCheck(value, f):
-                        errPtr = ErrPtr(curPtr + f.fld,
-                                        txtValue, mTxt, isVal=True)
-                        errPtrs.append(errPtr)
+        errPtrs = self.validate_Flds(curObj, curPtr, errPtrs)
+
+        errPtrs = self.validate_FldsContent(curObj, curPtr, errPtrs)
 
         if len(errPtrs) == 0:
-            kTxt = "{} is missing from {}"
-            mTxt = "{Field: {}:{} is missing from{}"
-            for rf in self.refs:
-                rv = None
-                if rf is self.keyFld:
-                    rv = curPtr.getLastKey()
-                else:
-                    rv = curObj[rf.jId]
-                if rv not in rf.refPtr.getRows(jsobj).keys():
-                    if rf is self.keyFld:
-                        errPtr = ErrPtr(curPtr, None, kTxt,
-                                        ref=rf.refPtr, isVal=False)
-                        errPtrs.append(errPtr)
-                    else:
-                        errPtr = ErrPtr(curPtr+rf.fld,
-                                        rv, mTxt, ref=rf.refPtr)
-                        errPtrs.append(errPtr)
+            self.validate_RefFlds(curObj, curPtr, jsobj, errPtrs)
 
         if len(errPtrs) == 0 and self.cb is not None:
             if self.isTab:
@@ -204,41 +264,246 @@ class JsoDef:
 
         return errPtrs
 
+    def __repr__(self):
+        txt = "JsoDict: Id:{}, Dicts:{}, Flds:{}".format(self.jId,
+                                                         self.allDicts,
+                                                         self.allFlds)
+        return txt
 
-def jsoWalk(obj: dict, jsoDefs: dict[str, JsoDef]) -> list[JsoPtr]:
-    """ Collect jsoptrs for all obejcts in jso """
+
+class JsoPtr:
+    """
+    A pointer to a dict and optional some fields
+    """
+    def __init__(self, jsoDicts: list[JsoDict],
+                 keys: list[str] = [],
+                 flds: list[Fld] = [],):
+        self.jsoDicts: list[JsoDict] = jsoDicts
+        self.keys: list[str] = keys
+        no = 0
+        for jd in self.jsoDicts:
+            if jd.isTab:
+                no = no + 1
+        self.noTabs = no
+        self.flds: list[Fld] = flds  # only flds can change
+        if len(jsoDicts) != 0:
+            self.lastDict = jsoDicts[-1]
+        else:
+            self.lastDict = None
+
+    def __add__(self, o: Self | str | JsoDict) -> Self:
+        flds = list(self.flds)
+        keys = list(self.keys)
+        jsoDicts = list(self.jsoDicts)
+        if isinstance(o, str):
+            keys.append(o)
+        elif isinstance(o, JsoDict):
+            jsoDicts.append(o)
+        elif isinstance(o, list):
+            flds.extend(o)
+        else:  # Assume it is JsoPtr
+            jsoDicts.extend(o.jsoDicts)
+            keys.extend(o.keys)
+            flds = flds.append(o.flds)
+        return JsoPtr(jsoDicts, keys, flds)
+
+    def addFlds(self, flds: list[Fld]):
+        self.flds.extend(flds)
+
+    def getLastKey(self) -> str:
+        key = None
+        no = len(self.keys)
+        if no != 0:
+            key = self.keys[-1]
+        else:
+            raise Exception("No keys")
+        return key
+
+    def getValues(self, jso: dict) -> list:
+        keyIx = 0
+        for jsoDict in self.jsoDicts:
+            jso = jso[jsoDict.jId]
+            if jsoDict.isTab:
+                jso = jso[self.keys[keyIx]]
+                keyIx = keyIx + 1
+        res = list()
+        for f in self.flds:
+            res.append(jso[f.jId])
+        return res
+
+    def getRow(self, jso: dict) -> dict:
+        if not self.lastDict.isTab or len(self.keys) != self.noTabs:
+            raise Exception("No row pointer")
+        keyIx = 0
+        for jd in self.jsoDicts:
+            jso = jso[jd.jId]
+            if jd.isTab:
+                jso = jso[self.keys[keyIx]]
+                keyIx = keyIx + 1
+
+        return jso
+
+    def getRows(self, jso: dict) -> dict:
+        """
+        return rows even if points to a row
+        """
+        if not self.lastDict.isTab:
+            raise Exception("No table row or table pointer")
+        keys = list(self.keys)
+
+        if len(keys) == self.noTabs:  # row pointer
+            keys = keys[:-1]  # change to table(rows)
+        if len(keys) == self.noTabs - 1:
+            for jd in self.jsoDicts:
+                keyIx = 0
+                jso = jso[jd.jId]
+                if jd.isTab and keyIx < len(keys):
+                    jso = jso[self.keys[keyIx]]
+                    keyIx = keyIx + 1
+        else:
+            raise Exception("To many table dicts")
+
+        return jso
+
+    def getJsonObj(self, jso: dict) -> dict:
+        if self.lastDict.isTab:
+            raise Exception("No object pointer: {}".format(self))
+        keyIx = 0
+        for jd in self.jsoDicts:
+            jso = jso[jd.jId]
+            if jd.isTab:
+                jso = jso[self.keys[keyIx]]
+                keyIx = keyIx + 1
+        return jso
+
+    def path(self, isLong=True) -> str:
+        lres = ""
+        sres = ""
+        keyIx = 0
+        for jd in self.jsoDicts:
+            lres = lres + jd.shortHeader  # ex paths
+            sres = lres
+            if jd.isTab and keyIx < len(self.keys):
+                lres = lres + "->"
+                keyTxt = jd.shortHeader[:-1]  # ex path
+                keyTxt = keyTxt + ":"
+                keyTxt = keyTxt + self.keys[keyIx]  # ex ..dept.below..
+                lres = lres + keyTxt
+                sres = keyTxt
+                keyIx = keyIx+1
+            if jd is not self.lastDict:
+                lres = lres + "->"
+        res = lres
+        if not isLong:
+            res = sres
+        return res
+
+    def __eq__(self, o):
+        if o is self:
+            return True
+        if type(o) is Self:
+            if len(self.jsoDicts) != len(o.jsoDicts):
+                return False
+            if len(self.keys) != len(o.keys):
+                return False
+            if len(self.jsoFlds) is not len(o.jsoFld):
+                return False
+            for ix in range(len(self.jsoDicts)):
+                if self.jsoDicts[ix] != o.jsoDicts[ix]:
+                    return False
+            for ix in range(len(self.keys)):
+                if self.keys[ix] != o.keys[ix]:
+                    return False
+            for ix in range(len(self.flds)):
+                if self.flds[ix] != o.flds[ix]:
+                    return False
+
+        return True
+
+    def __repr__(self) -> str:
+        return self.path()
+
+
+class ErrPtr:
+    """
+    A jsoPtr that points to and discribe a error in jso
+    """
+    def __init__(self, ptrs: list[JsoPtr], txt: str):
+        """
+        TODO may this should only be a pointer
+        and text
+        cond>tab>row: txt
+        txt uses ff.headers
+        what about table headers
+        """
+        self.ptrs: list[JsoPtr] = ptrs
+        self.txt = txt
+
+    def toStr(self, isLong=True) -> str:
+        """TODO
+        This looks strange it could just be
+        txt and list of values as path is also __repr__
+        I dont think it should be here create tex on location.
+        bring ptr and connected flds(not jsFld) for id on gui
+        currently there is two ptr(locations) and one field each
+        maybe it should be a list of pairs.
+        Currently only crossref have two locations
+        and one loacation with two flds.Ptr is basicly af simple select
+
+        """
+        errTxt = self.txt.replace("@@", "{}")
+        lpTxt = list()
+        for p in self.ptrs:
+            lpTxt.append(p.path(isLong))
+        errTxt = errTxt.format(*lpTxt)
+
+        return errTxt
+
+    def __repr__(self) -> str:
+        return self.toStr()
+
+
+def jsoWalk(obj: dict, jsoDicts: dict[str, JsoDict]) -> list[JsoPtr]:
+    """ Collect jsoptrs for all objects in jso"""
     ptrList: list[JsoPtr] = list()
     curPtr = JsoPtr([])
-    jsoWalk_recursiv(obj, jsoDefs, curPtr, ptrList)
+    jsoWalk_recursiv(obj, jsoDicts, curPtr, ptrList)
 
     return ptrList
 
 
 def jsoWalk_recursiv(obj: dict,
-                     jsoDefs: dict[str, JsoDef],
+                     jsoDicts: dict[str, JsoDict],
                      curPtr: JsoPtr,
                      ptrList: list[JsoPtr]):
 
     for fid, v in obj.items():
         if type(v) is dict:
-            if fid in jsoDefs.keys():
-                dictFld = jsoDefs[fid].idFld
-                if dictFld.isTab:
-                    #  TODO what about empty tables I can catch them here
+            if fid in jsoDicts.keys():
+                jsoDict = jsoDicts[fid]
+                if jsoDict.isTab:
                     for key in obj[fid].keys():
-                        curKeyPtr = curPtr + dictFld + key
+                        curKeyPtr = curPtr + jsoDict + key
                         ptrList.append(curKeyPtr)
                         jsoWalk_recursiv(obj[fid][key],
-                                         jsoDefs, curKeyPtr, ptrList)
+                                         jsoDicts, curKeyPtr, ptrList)
                 else:
-                    curPtr = curPtr + dictFld
+                    curPtr = curPtr + jsoDict
                     ptrList.append(curPtr)
-                    jsoWalk_recursiv(obj[fid], jsoDefs, curPtr, ptrList)
+                    jsoWalk_recursiv(obj[fid], jsoDicts, curPtr, ptrList)
             else:
                 raise Exception("Missing obj: {}".format(fid))
 
 
-def emptyCheck(value, f: JsoFld):
+def emptyCheckJsoDict(value: dict, fd: JsoDict):
+    isOk = True
+    if not fd.isEmptyOk and fd.isTab:
+        if len(value) == 0:
+            isOk = False
+    return isOk
+
+
+def emptyCheckJsoFld(value, f: JsoFld):
     """ Only run if no value error
     type is ok no None
     """
@@ -257,19 +522,29 @@ def emptyCheck(value, f: JsoFld):
     return isOk
 
 
-def valueCheck(val, fld: Fld) -> bool:
+def valueCheckJsoDict(val, jsoFld: JsoFld) -> bool:
     isOk = True
-    if type(val) is not fld.fType:
+    if type(val) is not dict:
         isOk = False
-    elif fld.isDom:
+    return isOk
+
+
+def valueCheckJsoFld(val, jsoFld: JsoFld) -> bool:
+    isOk = True
+    if type(val) is not jsoFld.fld.fType:
+        isOk = False
+    elif jsoFld.fld.isDom:
         try:
-            fld.toStr(val)
+            jsoFld.fld.toStr(val)
         except KeyError:
             isOk = False
     return isOk
 
 
 def keyCheck(key) -> bool:
+    """
+    Only str and no empty str
+    """
     isOk = True
     if type(key) is not str:
         isOk = False

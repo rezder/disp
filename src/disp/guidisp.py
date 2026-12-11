@@ -2,7 +2,7 @@ import tkinter as tk
 
 from disp.gui import BORDER_COLOR, BORDER_WIDTH
 from disp.flds import flds as ff
-from disp.flds import fldsDict as fd
+from disp.jdicts import jDicts as jd
 from disp.config import Config
 
 
@@ -23,7 +23,7 @@ class List:
             c.destroy()
         self.items.clear()
 
-        title = tk.Label(self.mainFrame, text=fd.displays.header)
+        title = tk.Label(self.mainFrame, text=jd.displays.header)
         title.pack()
 
     def newId(self, dispId: str, viewId: str):

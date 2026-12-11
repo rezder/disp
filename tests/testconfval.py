@@ -1,7 +1,7 @@
 
 from disp import config
 from disp.flds import flds as ff
-from disp.flds import fldsDict as fd
+from disp.jdicts import jDicts as jd
 from disp.jsoflds import jsoWalk
 from disp.fld import Fld
 
@@ -36,7 +36,7 @@ def main():
     errTxt = ""
     errNo = len(errs)
     if errNo != 0:
-        errTxt = "{} contain {} errors!".format(fd.conf.header, errNo)
+        errTxt = "{} contain {} errors!".format(jd.conf.header, errNo)
         for e in errs:
             errTxt = errTxt + "\n" + e.toStr()
 

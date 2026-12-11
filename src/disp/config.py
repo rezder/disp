@@ -4,9 +4,8 @@ import netifaces
 import copy
 
 from disp.flds import flds as ff
-from disp.flds import fldsDict as fd
-from disp.jsoptr import JsoPtr, ErrPtr
-from disp.jsoflds import JsoDef, jsoWalk
+from disp.jdicts import jDicts as jd
+from disp.jsoflds import JsoDict, JsoPtr, ErrPtr, jsoWalk
 from disp import empty
 from disp import units
 
@@ -154,12 +153,12 @@ class Config:
         self.fileName = os.path.expanduser("~/.config/disp/dispserver.json")
         if isDefault:
             self.conff = Config.default()
-            self.conf = self.conff[fd.conf.jId]
+            self.conf = self.conff[jd.conf.jId]
         else:
             self.conff = Config.load(self.fileName)
-            self.conf = self.conff[fd.conf.jId]
+            self.conf = self.conff[jd.conf.jId]
         self.oldConff = copy.deepcopy(self.conff)
-        self.jsoDefs = createJsonDef()
+        self.jsoDicts = jd.allJds
         errTxt, errList = self.validate()
         if len(errList) != 0:
             raise Exception("Config load error: {}".format(errTxt))
@@ -168,36 +167,36 @@ class Config:
 
     def rollBack(self):
         self.conff = self.oldConff
-        self.conf = self.conff[fd.conf.jId]
+        self.conf = self.conff[jd.conf.jId]
         self.oldConff = copy.deepcopy(self.conff)
     #  ##### Displays #################
 
     def dispIs(self, id) -> bool:
-        return id in self.conf[fd.displays.jId]
+        return id in self.conf[jd.displays.jId]
 
     def dispIsBle(self, id) -> bool:
-        return id in self.conf[fd.macs.jId]
+        return id in self.conf[jd.macs.jId]
 
     def dispUpdMac(self, id, mac) -> bool:
         upd = False
         mo = dict()
         mo[ff.addr.jId] = mac
         mo[ff.disable.jId] = False
-        if id not in self.conf[fd.macs.jId]:
-            self.conf[fd.macs.jId][id] = mo
+        if id not in self.conf[jd.macs.jId]:
+            self.conf[jd.macs.jId][id] = mo
             upd = True
         else:
-            if self.conf[fd.macs.jId][id][ff.addr.jId] != mac:
-                self.conf[fd.macs.jId][id] = mo
+            if self.conf[jd.macs.jId][id][ff.addr.jId] != mac:
+                self.conf[jd.macs.jId][id] = mo
                 upd = True
         return upd
 
     def dispGetBles(self) -> dict:
-        return copy.deepcopy(self.conf[fd.macs.jId])
+        return copy.deepcopy(self.conf[jd.macs.jId])
 
     def dispGetView(self, dispId) -> tuple[str, dict]:
-        viewId = self.conf[fd.displays.jId][dispId][ff.view.jId]
-        view = self.conf[fd.views.jId][viewId][fd.poss.jId]
+        viewId = self.conf[jd.displays.jId][dispId][ff.view.jId]
+        view = self.conf[jd.views.jId][viewId][jd.poss.jId]
         return (viewId, view)
 
     def dispsGet(self) -> tuple[dict, dict, dict, dict]:
@@ -208,28 +207,28 @@ class Config:
         - views
         - paths
         """
-        displays = copy.deepcopy(self.conf[fd.displays.jId])
+        displays = copy.deepcopy(self.conf[jd.displays.jId])
         macs = self.dispGetBles()
-        views = copy.deepcopy(self.conf[fd.views.jId])
+        views = copy.deepcopy(self.conf[jd.views.jId])
         paths = self.pathsGet()[0]
 
         return displays, macs, views, paths
 
     def dispsSet(self, disps, macs, views):
-        self.conf[fd.displays.jId] = copy.deepcopy(disps)
-        self.conf[fd.macs.jId] = copy.deepcopy(macs)
-        self.conf[fd.views.jId] = copy.deepcopy(views)
+        self.conf[jd.displays.jId] = copy.deepcopy(disps)
+        self.conf[jd.macs.jId] = copy.deepcopy(macs)
+        self.conf[jd.views.jId] = copy.deepcopy(views)
 
     def dispSetBleDisable(self, id: str, isDisable: bool):
-        self.conf[fd.macs.jId][id][ff.disable.jId] = isDisable
+        self.conf[jd.macs.jId][id][ff.disable.jId] = isDisable
 
     #  ################ Views ###########
 
     def viewsGetView(self, viewId) -> dict:
-        return self.conf[fd.views.jId][viewId][fd.poss.jId]
+        return self.conf[jd.views.jId][viewId][jd.poss.jId]
 
     def viewsGetIds(self) -> list:
-        return list(self.conf[fd.views.jId].keys())
+        return list(self.conf[jd.views.jId].keys())
 
     #  ############## Paths #################
 
@@ -240,35 +239,35 @@ class Config:
         - alarms
         - bigs
         """
-        paths = copy.deepcopy(self.conf[fd.paths.jId])
-        alarms = copy.deepcopy(self.conf[fd.alarms.jId])
-        bigs = copy.deepcopy(self.conf[fd.bigs.jId])
+        paths = copy.deepcopy(self.conf[jd.paths.jId])
+        alarms = copy.deepcopy(self.conf[jd.alarms.jId])
+        bigs = copy.deepcopy(self.conf[jd.bigs.jId])
         return paths, alarms, bigs
 
         # TODO when should we copy
         # dont think gui ever modify
     def pathsSet(self, pathsJso, alarmsJso, bigsJso):
-        self.conf[fd.paths.jId] = copy.deepcopy(pathsJso)
-        self.conf[fd.alarms.jId] = copy.deepcopy(alarmsJso)
-        self.conf[fd.bigs.jId] = copy.deepcopy(bigsJso)
+        self.conf[jd.paths.jId] = copy.deepcopy(pathsJso)
+        self.conf[jd.alarms.jId] = copy.deepcopy(alarmsJso)
+        self.conf[jd.bigs.jId] = copy.deepcopy(bigsJso)
 
     def pathsGetAlarm(self, pathId) -> dict | None:
         res = None
-        if pathId in self.conf[fd.alarms.jId].keys():
-            res = self.conf[fd.alarms.jId][pathId]
+        if pathId in self.conf[jd.alarms.jId].keys():
+            res = self.conf[jd.alarms.jId][pathId]
         return res
 
     def pathsGetAlarms(self) -> dict:
-        return self.conf[fd.alarms.jId]
+        return self.conf[jd.alarms.jId]
 
     def pathsGetBigUnit(self, pathId) -> dict | None:
         res = None
-        if pathId in self.conf[fd.bigs.jId].keys():
-            res = self.conf[fd.bigs.jId][pathId]
+        if pathId in self.conf[jd.bigs.jId].keys():
+            res = self.conf[jd.bigs.jId][pathId]
         return res
 
     def pathsGetBigUnits(self) -> dict:
-        return self.conf[fd.bigs.jId]
+        return self.conf[jd.bigs.jId]
 
     # ################ Sett ################
 
@@ -308,115 +307,15 @@ class Config:
 
     def validate(self) -> tuple[str, list[ErrPtr]]:
         errList: list[ErrPtr] = list()
-        ptrs = jsoWalk(self.conff, self.jsoDefs)
+        ptrs = jsoWalk(self.conff, self.jsoDicts)
         for ptr in ptrs:
-            errs = self.jsoDefs[ptr.lastFld.jId].validate(self.conff, ptr)
+            errs = self.jsoDicts[ptr.lastDict.jId].validate(self.conff, ptr)
             errList.extend(errs)
         errTxt = ""
         errNo = len(errList)
         if errNo != 0:
-            errTxt = "{} contain {} errors!".format(fd.conf.header, errNo)
+            errTxt = "{} contain {} errors!".format(jd.conf.header, errNo)
             for e in errList:
                 errTxt = errTxt + "\n" + e.toStr()
 
         return errTxt, errList
-
-
-def valPaths(path, ptr, paths) -> list[ErrPtr]:
-    errs = list()
-    if path[ff.bufFreq.jId] > path[ff.bufSize.jId]:
-        v = path[ff.bufFreq.jId]
-        txt = "{}: {} should not be bigger than {}"
-        err = ErrPtr(ptr+ff.bufFreq, v, txt,
-                     ref=ptr+ff.bufSize)
-        errs.append(err)
-    if len(path[ff.label.jId]) > 3:
-        label = path[ff.label.jId]
-        txt = "{}: contains {} it is too long: max 3 char."
-        err = ErrPtr(ptr+ff.label, label, txt)
-        errs.append(err)
-    if path[ff.skUnit.jId] == units.txt:
-        if path[ff.dpUnit.jId] != units.txt:
-            txt = " should be {}".format(units.shortTxt(units.txt))
-            txt = "{}: "+txt
-            err = ErrPtr(ptr+ff.dpUnit, None, txt, isVal=False)
-            errs.append(err)
-        if path[ff.bufSize.jId] != 0:
-            v = path[ff.bufSize]
-            txt = "{}: should be zero not {}"+txt
-            err = ErrPtr(ptr+ff.bufSize, v, txt)
-            errs.append(err)
-    return errs
-
-
-def valAlarms(alarm, ptr, alarms) -> list[ErrPtr]:
-    errs = list()
-    if len(alarm) == 0:
-        txt = "{} has no alarms"
-        err = ErrPtr(ptr, None, txt, isVal=False)
-        errs.append(err)
-    return errs
-
-
-def createJsonDef() -> dict[str, JsoDef]:  # Maybe it should be in flds
-    defs: dict[str, JsoDef] = dict()
-    cf = JsoDef(fd.conf)
-    cf.addFld(fd.paths, empty.noEmpty)
-    cf.addFld(fd.alarms, empty.noEmpty)
-    cf.addFld(fd.bigs, empty.noEmpty)
-    cf.addFld(fd.views, empty.noEmpty)
-    cf.addFld(fd.displays, empty.noEmpty)
-    cf.addFld(fd.macs, empty.noEmpty)
-    cf.addFld(ff.broadCP, empty.noZero)
-    cf.addFld(ff.interface, empty.noEmpty)
-    cf.addFld(ff.dissub, empty.ok)
-    defs[cf.idFld.jId] = cf
-
-    pf = JsoDef(fd.paths, valPaths)
-    pf.addFld(ff.pathId, empty.noEmpty, isKey=True)
-    pf.addFld(ff.minPer, empty.noZero)
-    pf.addFld(ff.dec, empty.ok)
-    pf.addFld(ff.skUnit, empty.ok)
-    pf.addFld(ff.dpUnit, empty.ok)
-    pf.addFld(ff.label, empty.noEmpty)
-    pf.addFld(ff.bufSize, empty.ok)
-    pf.addFld(ff.bufFreq, empty.ok)
-    defs[pf.idFld.jId] = pf
-    pathsPtr = JsoPtr([fd.conf, fd.paths])
-
-    bf = JsoDef(fd.bigs)
-    bf.addFld(ff.pathId, empty.noEmpty, isKey=True, refPtr=pathsPtr)
-    bf.addFld(ff.limit, empty.noZero)
-    bf.addFld(ff.dpUnit, empty.ok)
-    bf.addFld(ff.dec, empty.ok)
-    defs[bf.idFld.jId] = bf
-
-    af = JsoDef(fd.alarms, valAlarms)
-    af.addFld(ff.pathId, empty.noEmpty, isKey=True, refPtr=pathsPtr)
-    af.addFld(ff.min, empty.noNaN, isMan=False)
-    af.addFld(ff.max, empty.noNaN, isMan=False)
-    defs[af.idFld.jId] = af
-
-    vf = JsoDef(fd.views)
-    vf.addFld(ff.viewId, empty.noEmpty, isKey=True)
-    vf.addFld(fd.poss, empty.ok)
-    defs[vf.idFld.jId] = vf
-    viewsPtr = JsoPtr([fd.conf, fd.views])
-
-    pf = JsoDef(fd.poss)
-    pf.addFld(ff.pathId, empty.noEmpty, isKey=True, refPtr=pathsPtr)
-    pf.addFld(ff.pos, empty.ok)
-    defs[pf.idFld.jId] = pf
-
-    disf = JsoDef(fd.displays)
-    disf.addFld(ff.dispId, empty.noEmpty, isKey=True)
-    disf.addFld(ff.view, empty.noEmpty, refPtr=viewsPtr)
-    defs[disf.idFld.jId] = disf
-    dispPtr = JsoPtr([fd.conf, fd.displays])
-
-    mf = JsoDef(fd.macs)
-    mf.addFld(ff.dispId, empty.noEmpty, isKey=True, refPtr=dispPtr)
-    mf.addFld(ff.addr, empty.noEmpty)
-    mf.addFld(ff.disable, empty.ok)
-    defs[mf.idFld.jId] = mf
-    return defs

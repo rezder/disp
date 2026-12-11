@@ -2,7 +2,7 @@ import tkinter as tk
 from tkinter import messagebox
 
 from disp import guiflds as gf
-from disp.flds import fldsDict as fd
+from disp.jdicts import jDicts as jd
 from disp.guijsontable import Table
 from disp.flds import disp as df
 from disp.jsoflds import jsoOuterJoin, jsoOuterJsonSplit
@@ -37,7 +37,7 @@ class Disp:
                             highlightthickness=BORDER_WIDTH,
                             highlightbackground=BORDER_COLOR)
         topFrame.pack(expand=True, fill="x")
-        title = tk.Label(topFrame, text=fd.poss.header)
+        title = tk.Label(topFrame, text=jd.poss.header)
         title.pack()
         tabsFrame = tk.Frame(topFrame)
         tabsFrame.pack(expand=True, fill="x")
@@ -93,7 +93,7 @@ class Disp:
                                highlightbackground=BORDER_COLOR
                                )
         bottomFrame.pack()
-        title = tk.Label(bottomFrame, text=fd.displays.header)
+        title = tk.Label(bottomFrame, text=jd.displays.header)
         title.pack()
         dispFldDefs = [df.dispId, df.view, df.addr, df.dis]
 

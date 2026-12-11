@@ -6,7 +6,7 @@ from disp.config import Config
 from disp.gui import BORDER_COLOR, BORDER_WIDTH
 from disp.fld import Fld
 from disp.status import AlarmMsg
-from disp.flds import fldsDict as fd
+from disp.jdicts import jDicts as jd
 
 
 class Alarms:
@@ -15,7 +15,7 @@ class Alarms:
         self.parentWin = parentWin
         self.parent = parent
         self.mainFrame = tk.Frame(self.parent)
-        title = tk.Label(self.mainFrame, text=fd.alarms.header)
+        title = tk.Label(self.mainFrame, text=jd.alarms.header)
         title.pack()
         self.bgColor = self.parent.cget("bg")
         tabFlds = [alarms.pathId, alarms.label, alarms.min,

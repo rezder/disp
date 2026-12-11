@@ -3,7 +3,7 @@ import sys
 
 from disp.guisettings import Sett
 from disp.guidispconf import Disp
-from disp.jsoptr import ErrPtr
+from disp.jsoflds import ErrPtr
 from disp.flds import settings as dd
 from disp.config import Config
 

@@ -13,7 +13,7 @@ class Fld:
                  fType: type,
                  toStr=None,
                  fromStr=None,
-                 isTab: bool = False,  # used on dict flds
+                 isTab: bool = False,  # TODO remove
                  isDom: bool = False
                  ):
         self.header = header

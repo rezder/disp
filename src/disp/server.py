@@ -11,7 +11,7 @@ from disp.skdata import SkData
 from disp.status import Status
 from disp import handler
 from disp import guirequest as gr
-from disp.jsoptr import ErrPtr
+from disp.jsoflds import ErrPtr
 
 signalkUrl = "ws://localhost:3000/signalk/v1/stream?subscribe=none"
 #  signalkUrl = "ws://localhost:3000/signalk/v1/stream"
