@@ -13,8 +13,8 @@ class Fld:
                  fType: type,
                  toStr=None,
                  fromStr=None,
-                 isTab: bool = False,  # TODO remove
-                 isDom: bool = False
+                 isDom: bool = False,
+                 options:  list | None = None
                  ):
         self.header = header
         self.shortHeader = shortHeader
@@ -34,8 +34,8 @@ class Fld:
         if fType in [float, int] and not isDom:
             self.align = "e"
         self.jId = jId
-        self.isTab = isTab
         self.isDom = isDom
+        self.options = options
 
     def getStr(self, size) -> str:
         match size:

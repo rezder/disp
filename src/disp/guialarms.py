@@ -20,6 +20,7 @@ class Alarms:
         self.bgColor = self.parent.cget("bg")
         tabFlds = [alarms.pathId, alarms.label, alarms.min,
                    alarms.val, alarms.max, alarms.dis]
+        #  TODO why is there no units
         self.tab = Table(self.parentWin,
                          self.mainFrame,
                          alarms.pathId,

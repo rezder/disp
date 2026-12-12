@@ -3,56 +3,81 @@ import tkinter as tk
 from disp import empty
 from disp import guiflds as gf
 from disp.fld import Fld
+from disp.jsoflds import JsoPtr, JsoFld
 
 
 class FldDef:
+    """
+    The the class is defined to create a tk gui fld label,entry,options ...
+    The width is currently used for content space on an form.
+    the width is not used for header on a table None is used.
+    The tbWidth is used for input flds on a table. No input fields
+    get None, no need for space to enter or select something. It only
+    have value if a field is used for both table and form. Boolean
+    does not width.
+    """
     def __init__(self,
-                 fld: Fld,
+                 fld: Fld | JsoFld,
                  width: int,  # Content width Maybe on Fld
-                 shortWidth: int,  # Mayby on fld
+                 tbWidth: int,  # Mayby on fld
                  fldClass,
                  isVis: bool = True,
-                 options:  list | None = None,  # X maybe all the way to fld
-                 linkDef: gf.GuiFldLink | None = None,
                  defaultVal=None,
-                 empty: int = empty.ok,  # Y
-                 isMan: bool = True,     # Y
-                 isJson: bool = True,  # should be here
                  isDisable: bool = False,
-                 isKey: bool = False  # Y
+                 isJson: bool = True,
+                 linkDef: gf.GuiFldLink | None = None,
+                 empty: int = empty.ok,
+                 isMan: bool = True,
+                 isKey: bool = False,
+                 refPtr: JsoPtr = None
                  ):
-        self.fld = fld
+        if isinstance(fld, Fld):
+            self.jsoFld: jsoFld = None
+            self.fld = fld
+            self.empty = empty
+            self.isMan = isMan
+            self.isKey = isKey
+            self.refPtr = refPtr
+        else:
+            jsoFld: JsoFld = fld
+            self.jsoFld = jsoFld
+            self.fld = jsoFld.fld
+            self.empty = jsoFld.empty
+            self.isMan = jsoFld.isMan
+            self.isKey = jsoFld.isKey
+            self.refPtr = jsoFld.refPtr
+
         self.width = width
-        self.shortWidth = shortWidth
+        self.tbWidth = tbWidth
+
         self.fldClass = fldClass
         self.isVis = isVis
-        self.options = options
-        self.linkDef = linkDef
         self.defaultVal = defaultVal
-        self.empty = empty
-        self.isMan = isMan
         self.isJson = isJson
         self.isDisable = isDisable
-        self.isKey = isKey
-        self.delkeys: list[str] = list()  # What is this
+        self.linkDef = linkDef
 
     def __eq__(self, o):
         return o is self
 
     def cp(self):
-        res = FldDef(self.fld,
+        fld = self.fld
+        if self.jsoFld is not None:
+            fld = self.jsoFld
+        res = FldDef(fld,
                      self.width,
-                     self.shortWidth,
+                     self.tbWidth,
                      self.fldClass,
                      isVis=self.isVis,
-                     options=self.options,
                      linkDef=self.linkDef,
                      defaultVal=self.defaultVal,
                      empty=self.empty,
                      isMan=self.isMan,
                      isJson=self.isJson,
                      isDisable=self.isDisable,
-                     isKey=self.isKey)
+                     isKey=self.isKey,
+                     refPtr=self.refPtr)
+
         return res
 
     def createFld(self, parent: tk.Frame,
@@ -64,7 +89,7 @@ class FldDef:
             width = None
             lins = [gf.FldEntry, gf.FldOpt]
             if self.fldClass in lins:
-                width = self.shortWidth
+                width = self.tbWidth
 
         guiFld = None
         if self.fldClass == gf.FldLabel:
@@ -94,7 +119,7 @@ class FldDef:
             guiFld = gf.FldOpt(parent,
                                self.fld,
                                width,
-                               self.options,
+                               self.fld.options,
                                self.defaultVal,
                                noCap=noCap,
                                isJson=self.isJson,

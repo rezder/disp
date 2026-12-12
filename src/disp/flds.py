@@ -45,6 +45,7 @@ class flds:
                  int,
                  toStr=units.shortTxt,
                  fromStr=units.noShort,
+                 options=units.all(),
                  isDom=True)
     dpUnit = Fld("dispUnits",
                  "Display Unit",
@@ -52,6 +53,7 @@ class flds:
                  int,
                  toStr=units.shortTxt,
                  fromStr=units.noShort,
+                 options=units.all(),
                  isDom=True)
     bufSize = Fld("bufSize",
                   "Buffer Size",
@@ -144,14 +146,12 @@ class paths:
                     4,
                     4,
                     gf.FldOpt,
-                    options=units.all(),
                     defaultVal=units.m
                     )
     dpUnit = FldDef(flds.dpUnit,
                     4,
                     4,
                     gf.FldOpt,
-                    options=units.all(),
                     defaultVal=units.m
                     )
     bufSize = FldDef(flds.bufSize,
@@ -186,19 +186,15 @@ class paths:
                    empty=empty.noZero)
 
     pathJs = FldDef(flds.pathId, 44, 44, gf.FldOpt,
-                    linkDef=None,
-                    options=None,
                     defaultVal="navigation.courseRhumbline.nextPoint.distance",
                     isKey=True
                     )
 
     labelJs = FldDef(flds.label, 4, 4, gf.FldOpt,
                      linkDef=GuiFldLink(flds.label, flds.pathId, True),
-                     options=None,
                      defaultVal="COG")
     dpUnitJs = FldDef(flds.dpUnit, 4, 4, gf.FldOpt,
                       linkDef=GuiFldLink(flds.dpUnit, flds.pathId),
-                      options=None,
                       defaultVal=units.m)
     dis = FldDef(flds.disable, 1, 1, gf.FldBool,
                  defaultVal=False)
@@ -206,15 +202,12 @@ class paths:
 
 class alarms_server:
     pathId = FldDef(flds.pathId, 44, 44, gf.FldLabel,
-                    linkDef=None,
-                    options=None,
                     isKey=True,
                     isVis=False
                     )
 
     label = FldDef(flds.label, 4, 4, gf.FldLabel,
                    linkDef=GuiFldLink(flds.label, flds.pathId, False),
-                   options=None
                    )
 
     min = FldDef(flds.min,

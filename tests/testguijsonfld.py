@@ -37,10 +37,10 @@ def createFldDefs() -> dict[str, FldDef]:
              int,
              toStr=units.shortTxt,
              fromStr=units.noShort,
+             options=units.all(),
              isDom=True
              )
     flds[jf.jId] = FldDef(jf, 4, 5, gf.FldOpt,
-                          options=units.all(),
                           defaultVal=units.m
                           )
     jf = Fld("label",
@@ -56,7 +56,6 @@ def createFldDefs() -> dict[str, FldDef]:
              str
              )
     flds[jf.jId] = FldDef(jf, 10, 5, gf.FldOpt,
-                          options=None,
                           defaultVal="Default"
                           )
 
@@ -66,7 +65,6 @@ def createFldDefs() -> dict[str, FldDef]:
              str,
              )
     flds[jf.jId] = FldDef(jf, 10, 5, gf.FldOpt,
-                          options=None,
                           linkDef=GuiFldLink(flds["label"].fld, jf),
                           defaultVal=("DBT")
                           )
@@ -121,15 +119,14 @@ class TestFlds:
         fld = self.fldDefs[key].createFld(self.window)
         self.flds[key] = fld
         fld.mainFrame.pack(fill="x")
-
-        fld.show(units.ms)
+        v = units.ms
+        fld.show(v)
         fld.setError(True)
         fld.removeOpt(20)
         fld.addOpt(20)
         fld.replaceOpts([0, 1, 10, 20])
-
-        print(fld.get())
-        print(fld.get())
+        if v != fld.get():
+            print("Error expected {} got {}".format(v, fld.get()))
 
     def testFldEntry(self):
         key = "entryInt"

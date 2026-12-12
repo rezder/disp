@@ -92,6 +92,7 @@ class JsoFld():
         self.refPtr = refPtr
         self.isKey = isKey
         self.jId = fld.jId
+        self.isMan = isMan
 
     def __repr__(self):
         txt = "{} empty:{},ref:{}, key:{}"
@@ -104,8 +105,6 @@ class JsoDict:
     """
     This definition describe a dict in a jso.
     This allow for validation of the dict in jso.
-    TODO replace ddFlds add the flds from FLD and JsoFld
-    (Fld.isTab(remove it))
     """
 
     def __init__(self,
@@ -123,8 +122,8 @@ class JsoDict:
         self.isTab = isTab
         self.isMan = isMan
 
-        self.allFlds: list[JsoFld] = list()
-        self.allDicts: list[Self] = list()
+        self.allFlds: dict[str, JsoFld] = dict()
+        self.allDicts: dict[str, Self] = dict()
         self.allIds: list[str] = list()
         self.manFlds: list[JsoFld] = list()
         self.manDicts: list[Self] = list()
@@ -142,7 +141,7 @@ class JsoDict:
         if isKey:
             self.keyFld = jsoFld
         else:
-            self.allFlds.append(jsoFld)
+            self.allFlds[jsoFld.jId] = jsoFld
             self.allIds.append(jsoFld.jId)
             if isMan:
                 self.manFlds.append(jsoFld)
@@ -150,10 +149,16 @@ class JsoDict:
             self.refFlds.append(jsoFld)
 
     def addDict(self, jsoDict: Self):
-        self.allDicts.append(jsoDict)
+        self.allDicts[jsoDict.jId] = jsoDict
         self.allIds.append(jsoDict.jId)
         if jsoDict.isMan:
             self.manDicts.append(jsoDict)
+
+    def getJsoFld(self, f: Fld) -> JsoFld:
+        return self.allFlds[f.jId]
+
+    def getJsoDict(self, jd: Self) -> Self:
+        return self.allDicts[jd.jId]
 
     def validate_Flds(self, curObj,
                       curPtr: JsoPtr,
@@ -188,23 +193,23 @@ class JsoDict:
                 errPtr = ErrPtr([curPtr], kTxt)
                 errPtrs.append(errPtr)
 
-        for f in self.allFlds:
-            if f.jId in curObj.keys():
-                value = curObj[f.jId]
+        for jId, jf in self.allFlds.items():
+            if jId in curObj.keys():
+                value = curObj[jId]
                 txtValue = "{}".format(value)
-                if not valueCheckJsoFld(value, f):
-                    errPtr = ErrPtr([curPtr + [f.fld]],
-                                    mTxt.format(txtValue, f.fld.shortHeader))
+                if not valueCheckJsoFld(value, jf):
+                    errPtr = ErrPtr([curPtr + [jf.fld]],
+                                    mTxt.format(txtValue, jf.fld.shortHeader))
                     errPtrs.append(errPtr)
                 else:
-                    if not emptyCheckJsoFld(value, f):
-                        errPtr = ErrPtr([curPtr + [f.fld]],
-                                        empTxt.format(f.fld.shortHeader))
+                    if not emptyCheckJsoFld(value, jf):
+                        errPtr = ErrPtr([curPtr + [jf.fld]],
+                                        empTxt.format(jf.fld.shortHeader))
                         errPtrs.append(errPtr)
 
-        for fd in self.allDicts:
-            if fd.jId in curObj.keys():
-                value = curObj[fd.jId]
+        for jId, fd in self.allDicts.items():
+            if jId in curObj.keys():
+                value = curObj[jId]
                 txtValue = "{}".format(value)
                 if not valueCheckJsoDict(value, fd):  # is dict
                     errPtr = ErrPtr([curPtr],
@@ -266,8 +271,8 @@ class JsoDict:
 
     def __repr__(self):
         txt = "JsoDict: Id:{}, Dicts:{}, Flds:{}".format(self.jId,
-                                                         self.allDicts,
-                                                         self.allFlds)
+                                                         self.allDicts.values(),
+                                                         self.allFlds.values())
         return txt
 
 
