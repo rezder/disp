@@ -58,7 +58,8 @@ class FldDef:
         self.linkDef = linkDef
 
     def __eq__(self, o):
-        return o is self
+        res = o is self
+        return res
 
     def cp(self):
         fld = self.fld

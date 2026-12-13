@@ -7,8 +7,9 @@ from disp.config import Config
 from disp.guiflddefs import FldDef
 from disp.fld import Fld
 from disp.guiflds import GuiFldLink
+from testflds import flds as tf
+from testdicts import jDicts as td
 from disp.flds import paths
-from disp.flds import disp
 from disp.jsoflds import jsoComp
 
 
@@ -68,7 +69,13 @@ def createFldDefs() -> dict[str, FldDef]:
                           linkDef=GuiFldLink(flds["label"].fld, jf),
                           defaultVal=("DBT")
                           )
-    flds[disp.poss.fld.jId] = disp.poss
+    slavef = FldDef(tf.slavef,
+                    10,
+                    4,
+                    gf.FldLabel,
+                    isVis=False
+                    )
+    flds["slavef"] = slavef
 
     return flds
 
@@ -79,11 +86,21 @@ class TestFlds:
         self.fldDefs = createFldDefs()
         self.flds: dict[str, Fld] = dict()
         self.window = tk.Tk()
-        self.window.title("Test table")
-        if paths.dec != paths.dec:
-            print("Some thing is wrong")
-        if paths.dec == paths.dpUnit:
-            print("something wrong")
+        self.window.title("Test Fields")
+
+        fromF = FldDef(tf.floatf, 10, 3, gf.FldEntry)
+        jf = td.allJds[td.mainTab.jId].getJsoFld(tf.floatf)
+        fromJF = FldDef(jf, 10, 3, gf.FldEntry)
+
+        if fromF != fromF:
+            print("ERROR on field compare not equal")
+        if not fromF == fromF:
+            print("ERROR on field compare equal")
+
+        if fromJF != fromJF:
+            print("ERROR on jsoFld compare not equal")
+        if not fromJF == fromJF:
+            print("ERROR on jsofld compare equal")
 
         self.testFldEntry()
 
@@ -97,7 +114,7 @@ class TestFlds:
         self.testFldDict()
 
     def testFldDict(self):
-        jid = disp.poss.fld.jId
+        jid = tf.slavef.jId
         gfld = self.fldDefs[jid].createFld(self.window)
         d = {"rho": 1,
              "thk": 3}
@@ -107,10 +124,12 @@ class TestFlds:
             print("Error object: {}\n differ from {}".format(d, dout))
 
     def testPathsFlds(self):
-        paths.dec
-        key = "pathsDec"
-        fld = paths.dec.createFld(self.window)
-        self.flds[key] = fld
+
+        # key = "pathsDec"
+        tf.floatf
+        floatf = FldDef(tf.floatf, 10, 3, gf.FldEntry)
+        fld = floatf.createFld(self.window)
+        #  self.flds[key] = fld
         fld.mainFrame.pack(fill="x")
         fld.show(3)
 
@@ -157,12 +176,15 @@ class TestFlds:
             print("Failed ValueError raise on str")
 
     def testFldBool(self):
-        fld = paths.dis.createFld(self.window)
-        fld.mainFrame.pack(fill="x")
-        if fld.get():
+        tf.boolf
+        guiFld = FldDef(tf.boolf, 10, 4, gf.FldBool, defaultVal=False)
+
+        tkFld = guiFld.createFld(self.window)
+        tkFld.mainFrame.pack(fill="x")
+        if tkFld.get():
             print("Error expected false")
-        fld.show(True)
-        if not fld.get():
+        tkFld.show(True)
+        if not tkFld.get():
             print("Error expected True")
 
     def testFldLabel(self):
@@ -189,7 +211,7 @@ class TestFlds:
         pathsJson, alarmsJson, bigsJson = conf.pathsGet()
 
         key = "jsonTabs"
-        df = self.fldDefs[key]
+        df = self.fldDefs[key]  # no link
         fld: gf.FldOpt = self.fldDefs[key].createFld(self.window)
         fld.setJsonObj(tabsJson)
         fld.mainFrame.pack(fill="x")
@@ -198,12 +220,14 @@ class TestFlds:
         fld.validate()
 
         key = "jsonPaths"
-        df = self.fldDefs[key]
+        df = self.fldDefs[key]  # linked to label
         fld: gf.FldOpt = self.fldDefs[key].createFld(self.window)
         fld.setJsonObj(pathsJson)
         fld.mainFrame.pack(fill="x")
         self.flds[key] = fld
 
+        #  Linked to label on it self i do not know what
+        # that is good for.
         newId = "navigation.courseRhumbline.nextPoint.distance"
         defaultId = "environment.depth.belowTransducer"
         v = fld.get()
@@ -219,6 +243,10 @@ class TestFlds:
             print("Error")
 
     def testFldJsonOptPaths(self):
+        """
+        Test input on two fields that is linked to one master input field
+        and they works as filter.
+        """
         conf = Config(isDefault=True)
         #  tabsJson = conf.dispsGet()[2]
         pathsJson, alarmsJson, bigsJson = conf.pathsGet()
@@ -241,5 +269,10 @@ class TestFlds:
         self.window.mainloop()
 
 
-dp = TestFlds()
-dp.start()
+def main():
+    dp = TestFlds()
+    dp.start()
+
+
+if __name__ == "__main__":
+    main()

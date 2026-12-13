@@ -168,11 +168,11 @@ class JsoDict:
         for f in self.manFlds:
             if f.jId not in curObj.keys():
                 errPtr = ErrPtr([curPtr + [f.fld]],
-                                mTxt.format(f.fld.shortHeader))
+                                mTxt.format(f.fld.jId))
                 errPtrs.append(errPtr)
         for fd in self.manDicts:
             if fd.jId not in curObj.keys():  # missing table or dict
-                errPtr = ErrPtr([curPtr], mTxt.format(fd.shortHeader))
+                errPtr = ErrPtr([curPtr], mTxt.format(fd.jId))
                 errPtrs.append(errPtr)
         for fid in curObj.keys():
             if fid not in self.allIds:
@@ -199,12 +199,12 @@ class JsoDict:
                 txtValue = "{}".format(value)
                 if not valueCheckJsoFld(value, jf):
                     errPtr = ErrPtr([curPtr + [jf.fld]],
-                                    mTxt.format(txtValue, jf.fld.shortHeader))
+                                    mTxt.format(txtValue, jf.fld.jId))
                     errPtrs.append(errPtr)
                 else:
                     if not emptyCheckJsoFld(value, jf):
                         errPtr = ErrPtr([curPtr + [jf.fld]],
-                                        empTxt.format(jf.fld.shortHeader))
+                                        empTxt.format(jf.fld.jId))
                         errPtrs.append(errPtr)
 
         for jId, fd in self.allDicts.items():
@@ -213,7 +213,7 @@ class JsoDict:
                 txtValue = "{}".format(value)
                 if not valueCheckJsoDict(value, fd):  # is dict
                     errPtr = ErrPtr([curPtr],
-                                    mTxt.format(txtValue, fd.shortHeader))
+                                    mTxt.format(txtValue, fd.jId))
                     errPtrs.append(errPtr)
                 else:
                     if not emptyCheckJsoDict(value, fd):
@@ -226,7 +226,7 @@ class JsoDict:
                          jso: dict,
                          errPtrs: list[ErrPtr]) -> list[ErrPtr]:
         kTxt = "@@ is missing from @@"
-        mTxt = "{@@ has a {} with a value: {} missing from @@"
+        mTxt = "@@ has a {} with a value: {} missing from @@"
         for rf in self.refFlds:
             rv = None
             if rf is self.keyFld:
@@ -239,7 +239,7 @@ class JsoDict:
                     errPtrs.append(errPtr)
                 else:
                     errPtr = ErrPtr([curPtr+[rf.fld], rf.refPtr],
-                                    mTxt.format(rf.fld.shortHeader, rv))
+                                    mTxt.format(rf.fld.jId, rv))
                     errPtrs.append(errPtr)
 
         return errPtrs
@@ -515,6 +515,7 @@ def emptyCheckJsoFld(value, f: JsoFld):
     isOk = True
     if type(value) is str:
         if value == "" and f.empty == empty.noEmpty:
+            print("here1")
             isOk = False
     if type(value) is float:
         if math.isnan(value):

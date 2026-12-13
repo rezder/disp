@@ -18,9 +18,10 @@ def main():
                 print("contain error")
             else:
                 print()
+        elif txt.find("ERROR") != -1:
+            print("contain error")
         else:
             print()
-
         errTxt = errTxt + "\n" + txt
 
     fileName = "./data/testtxt.txt"
