@@ -4,17 +4,12 @@ from disp.jsoflds import ErrPtr, jsoWalk
 from testdicts import jDicts as td
 
 
-def test_JsoValidationNoErr():
-    name = "/home/rho/Python/arduino/uv/havsmolf/disp/tests/data/testjso.json"
-
-    with open(name, "r") as f:
-        jso = json.load(f)
-
+def test_JsoValidationNoErr(fix_jso):
     errList: list[ErrPtr] = list()
     td.allJds
-    ptrs = jsoWalk(jso, td.allJds)
+    ptrs = jsoWalk(fix_jso, td.allJds)
     for ptr in ptrs:
-        errs = td.allJds[ptr.lastDict.jId].validate(jso, ptr)
+        errs = td.allJds[ptr.lastDict.jId].validate(fix_jso, ptr)
         errList.extend(errs)
     errTxt = ""
     errNo = len(errList)
@@ -23,9 +18,8 @@ def test_JsoValidationNoErr():
         for e in errList:
             errTxt = errTxt + "\n" + e.toStr()
         print(errTxt)
-    e = 0
-    if errNo != e:
-        print(f"Expected {e} got {errNo}")
+    expNo = 0
+    assert errNo == expNo
 
 
 def test_JsoValidationErr():
@@ -47,11 +41,8 @@ def test_JsoValidationErr():
         for e in errList:
             errTxt = errTxt + "\n" + e.toStr()
         print(errTxt)
-    e = 6
-    if errNo != e:
-        print(f"Expected {e} got {errNo}")
-
-    """Main JD->MTab->MTa:Arow1 contains illegal value: 4.2 in intf!
+    """
+    Main JD->MTab->MTa:Arow1 contains illegal value: 4.2 in intf!
     Main JD->MTab->MTa:Arow3 has a unkown field: wrong
     Main JD->KTab->KTa:Arow1 has a empty txtf1!
     Main JD->KTab->KTa:Arow17 is missing from Main JD->MTab
@@ -59,6 +50,8 @@ def test_JsoValidationErr():
     from Main JD->MTab
     Main JD->PTab->PTa:Crow4->CTab is empty!
     """
+    expNo = 6
+    assert errNo == expNo, "Expected numbers of errors"
 
 
 def main():

@@ -32,7 +32,7 @@ class flds:
     txtf2 = Fld("txtf2", "Text2 Field", "Txt2 Fld",
                 str)
     ref = Fld("ref", "Refference Field", "Ref Fld",
-              str)
+               str)
 
     testtype = Fld("testtype",
                    "Test Type",
@@ -43,6 +43,12 @@ class flds:
                    options=testdom.all(),
                    isDom=True
                    )
+
+    testOpt = Fld("opt",
+                  "Option",
+                  "Option",
+                  str)
+
     intf = Fld("intf",
                "Integer Fld",
                "Int",

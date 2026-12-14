@@ -155,7 +155,10 @@ class JsoDict:
             self.manDicts.append(jsoDict)
 
     def getJsoFld(self, f: Fld) -> JsoFld:
-        return self.allFlds[f.jId]
+        if self.keyFld is not None and f is self.keyFld.fld:
+            return self.keyFld
+        else:
+            return self.allFlds[f.jId]
 
     def getJsoDict(self, jd: Self) -> Self:
         return self.allDicts[jd.jId]
@@ -515,7 +518,6 @@ def emptyCheckJsoFld(value, f: JsoFld):
     isOk = True
     if type(value) is str:
         if value == "" and f.empty == empty.noEmpty:
-            print("here1")
             isOk = False
     if type(value) is float:
         if math.isnan(value):
