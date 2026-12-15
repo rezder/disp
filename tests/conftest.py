@@ -16,6 +16,7 @@ def pytest_addoption(parser):
 def tk_root():
     root = tk.Tk()
     root.withdraw()
+    root.protocol("WM_DELETE_WINDOW", root.quit)
 
     yield root
 
@@ -39,8 +40,10 @@ def tk_window(tk_root, request):
 
     if request.config.getoption("--inspect"):
         tk_root.deiconify()
-        tk_root.protocol("WM_DELETE_WINDOW", tk_root.quit)
+        tk_root.focus_force()
         tk_root.mainloop()
         tk_root.withdraw()
     for w in tk_root.winfo_children():
         w.destroy()
+    for seq in tk_root.bind():
+        tk_root.unbind(seq)
