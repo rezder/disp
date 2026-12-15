@@ -326,7 +326,7 @@ class Table:
                    and not guiFld.isKey:
 
                     data = guiFld.get()
-                    if data is not None:
+                    if data is not None:  # None values is not saved
                         item[fldId] = data
             jsonObj[newk] = item
 

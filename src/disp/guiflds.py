@@ -8,6 +8,10 @@ from disp import empty
 
 
 def strRaise(txt: str) -> str:
+    """ Raise af value error if empty
+    string. Used to handle non mandatory
+    strings.
+    """
     if txt == "":
         raise ValueError()
     return txt
@@ -90,10 +94,10 @@ class GuiFld:
 
     def show(self, inData):
         data = self.defaultStr
-        try:
+        if inData is not None:
             data = self.toStr(inData)
-        except (ValueError, KeyError):
-            pass
+        elif self.isMan:
+            raise ValueError("None is for non mandatory field only")
         self.fldVar.set(data)
 
     def bindHead(self, seq: str, cb):  # TODO maybe we need the 3.argument add
@@ -129,8 +133,9 @@ class GuiFld:
         """
         translate the string value if possible and
         retuns it. Even if validated this function
-        may fails in case of optional int.
+        may fails in case of non mandatory int.
         str will never fail use strRaise
+        for non madatory strings.
         :raises: ValueError if translation fails
         """
         data = None
@@ -155,8 +160,8 @@ class GuiFld:
         self.setError(not isOk)
         v = self.get()
         if v is None:  # Failed translation
-            if self.isEmpty():
-                if self.isMan:
+            if self.isEmpty():  # No garbage
+                if self.isMan:  # None is not Ok
                     isOk = False
             else:
                 isOk = False

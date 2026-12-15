@@ -299,8 +299,8 @@ class Path(PathBig):
         self.alarm.setEnable(isEnable)
 
     def setAlarm(self, alarmJson: dict, status):
-        max = None
-        min = None
+        max = None  # TODO make this standard when loaded
+        min = None  # dependent on isMan setting.
         isMax = ff.max.jId in alarmJson
         isMin = ff.min.jId in alarmJson
         if isMax:

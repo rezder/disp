@@ -127,23 +127,48 @@ def test_FldEntry(tk_window):
     assert tkFld.validate()
     assert tkFld.get() == v
 
-    textf = Fld("entryStr",
-                "Long Str",
-                "Sh Str",
-                str,
-                toStr=str,
-                fromStr=gf.strRaise,
+    textf = Fld("entrystr",
+                "Entry String",
+                "Ent Str",
+                str
                 )
     guiFld = FldDef(textf, 8, 5, gf.FldEntry)
     tkFld = guiFld.createFld(tk_window)
     tkFld.mainFrame.pack(fill="x")
     tkFld.show("")
-    assert not tkFld.validate()
+    assert tkFld.validate()
 
+
+def test_Fld_Non_Mandatory(tk_window):
+
+    textf = Fld("nonmanstr",
+                "Non Mandatory String",
+                "Non Man",
+                str,
+                toStr=str,
+                fromStr=gf.strRaise,
+                )
     guiFld = FldDef(textf, 8, 5, gf.FldEntry, isMan=False)
     tkFld = guiFld.createFld(tk_window)
     tkFld.mainFrame.pack(fill="x")
     tkFld.show("")  # gf.strRaise return None
+    assert tkFld.get() is None
+    assert tkFld.validate()
+    floatf = Fld("min",
+                 "Min Value",
+                 "Min",
+                 float
+                 )
+    guiFld = FldDef(floatf,
+                    10,
+                    4,
+                    gf.FldEntry,
+                    empty=empty.noNaN,
+                    isMan=False
+                    )
+    tkFld = guiFld.createFld(tk_window)
+    tkFld.mainFrame.pack(fill="x")
+    tkFld.show("")  # should raise a value error
     assert tkFld.get() is None
     assert tkFld.validate()
 
