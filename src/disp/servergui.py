@@ -156,14 +156,14 @@ class GuiDispServer:
         time.sleep(2)  # time to read
         if self.window.winfo_exists():
             self.window.destroy()
-        if self.appDoneCb is not None: # report done
+        if self.appDoneCb is not None:  # report done
             self.appDoneCb()
 
     def on_closingStopCheck(self):
         self.statusGui.updateStatus()
         if self.server.stopClean():
             self.window.update_idletasks()
-            if self.statusLoopId is not None:  # cancel last status loop 
+            if self.statusLoopId is not None:  # cancel last status loop
                 self.window.after_cancel(self.statusLoopId)
                 self.statusLoopId = None
             self.isDoneVar.set(True)  # report done
