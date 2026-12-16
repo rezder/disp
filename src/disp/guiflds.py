@@ -77,6 +77,8 @@ class GuiFld:
         self.fldHead = None
         self.column = 0
         self.isVis = True
+        self.traceIds: list[str] = list()
+        self.mainFrame.bind("<Destroy>", self.on_close, add="+")
         self.mainFrame.columnconfigure(0, weight=1)
         if not self.noCap:
             self.mainFrame.columnconfigure(1, weight=1)
@@ -85,6 +87,19 @@ class GuiFld:
             self.fldHead = tk.Label(self.mainFrame, text=txt)
             self.fldHead.grid(row=0, column=0)
             self.column = 1
+
+    def addTraceOnVar(self, fn):
+        """ trace_add is danger as it reference collector
+        keep it here and clean it up.
+        """
+        trace_id = self.fldVar.trace_add("write", fn)
+        self.traceIds.append(trace_id)
+
+    def on_close(self, event):
+        if event.widget is self.mainFrame:
+            for ids in self.traceIds:
+                self.fldVar.trace_remove("write", ids)
+            self.traceIds.clear()
 
     def addWidget(self, widget):
         if self.noCap:
@@ -493,7 +508,7 @@ class JsonFilter:
             self.updFilter()
 
     def setFldChgCb(self, fn):
-        _ = self.guiFld.fldVar.trace_add('write', fn)
+        self.guiFld.addTraceOnVar(fn)
 
     def fldChgCb(self, var, index, mode):
         """

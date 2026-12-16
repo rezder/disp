@@ -41,7 +41,7 @@ class Button:
         self.subOnOffList = list()
         self.window = window
 
-    def create(self, frame):
+    def create(self, frame: tk.Frame):
         self.button = tk.Button(frame,
                                 textvariable=self.butVar,
                                 command=self.butCb)

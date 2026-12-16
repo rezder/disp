@@ -3,17 +3,12 @@ import sys
 
 from disp import guipaths as gp
 from disp import guiflds as gf
-from disp.jsoflds import jsoComp, jsoInerJoin, jsoOuterJoin
+from disp.jsoflds import jsoComp
 from disp import guijsontable as gt
 from disp.flds import paths as PathsFlds
 from disp.flds import disp as DispFlds
 from disp.flds import alarms_server as alarms
 from disp.config import Config
-
-
-def cb(path, fld, event):
-    print(path)
-    print(fld)
 
 
 class TestTable:
@@ -60,12 +55,12 @@ class TestTable:
             print("Error should be ok")
         else:
             jsonObj, _, _, _ = self.table3.get()
-            for k, v in jsonObjDel.items():
-                if k not in jsonObj:
-                    print("Error key is missing: {}".format(k))
+            for key, row in jsonObjDel.items():
+                if key not in jsonObjDel:
+                    print("Error key is missing: {}".format(key))
                 else:
-                    if not jsoComp(v, jsonObjDel[k]):
-                        print("Error on key:{}".format(k))
+                    if not jsoComp(row, jsonObjDel[key]):
+                        print("Error on key:{}".format(key))
 
         tab = self.conf.viewsGetView("Default")
         tabFlds = [PathsFlds.path, DispFlds.pos]
@@ -83,24 +78,18 @@ class TestTable:
             print("tab new:")
             print(tabNew)
             print("Error prime table does not match")
-        print(jsoInerJoin(self.alarmsJson, self.pathsJson))
-        print(jsoInerJoin(self.bigsJson, self.pathsJson))
-        df = {PathsFlds.limit.fld.jId: 0,
-              PathsFlds.dpUnit.fld.jId: 1,
-              PathsFlds.dec.fld.jId: 0}
-        print(jsoOuterJoin(self.pathsJson, bigsJson, df))
 
         tabFlds = [alarms.pathId, alarms.label, alarms.min,
                    alarms.val, alarms.max, alarms.dis]
-        self.tabTable = gt.Table(self.window,
-                                 self.window,
-                                 alarms.pathId,
-                                 tabFlds)
-        self.tabTable.mainFrame.pack()
+        self.tabTable1 = gt.Table(self.window,
+                                  self.window,
+                                  alarms.pathId,
+                                  tabFlds)
+        self.tabTable1.mainFrame.pack()
 
         fldsJson = {alarms.pathId.fld.jId: self.pathsJson}
-        self.tabTable.setTabFldsJson(fldsJson)
-        self.tabTable.show(self.alarmsJson)
+        self.tabTable1.setTabFldsJson(fldsJson)
+        self.tabTable1.show(self.alarmsJson)
 
     def createTable(self, classFld):
         sortGuiFldDef = None

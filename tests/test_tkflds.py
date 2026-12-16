@@ -4,7 +4,7 @@ from testflds import flds as tf
 from testdicts import jDicts as td
 from disp import guiflds as gf
 import testdom
-from disp.jsoflds import jsoComp
+from disp.jsoflds import jsoComp, jsoInerJoin, jsoOuterJoin
 from disp import empty
 from disp.fld import Fld
 
@@ -46,6 +46,19 @@ def test_FldOpt(tk_window):
     tkFld.addOpt(testdom.connection)
     tkFld.replaceOpts([0, 1, 10, 20])
     assert v == tkFld.get()
+
+
+def test_Join(fix_jso):
+    json2 = fix_jso[td.mainJd.jId][td.mainTab.jId]
+    json1 = fix_jso[td.mainJd.jId][td.keyRefTab.jId]
+    inner = jsoInerJoin(json1, json2)
+    assert len(inner) == 2
+
+    df = {tf.txtf1.jId: "Hvad 2",
+          tf.floatf1.jId: 22.0}
+    outer = jsoOuterJoin(json2, json1, df)
+    assert len(outer) == 3
+    assert outer["Arow2"][tf.floatf1.jId] == 22.0
 
 
 def test_FldJsonOpt(fix_jso, tk_window):

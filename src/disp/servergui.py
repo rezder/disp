@@ -1,5 +1,6 @@
 import tkinter as tk
 import time
+import weakref
 
 from disp.gui import BORDER_COLOR, BORDER_WIDTH
 from disp import guistatus
@@ -17,11 +18,21 @@ class GuiDispServer:
     """
     The gui of the display server.
     """
-    def __init__(self):
-        self.window = tk.Tk(className="Disp")
+    def __init__(self, tkRoot: tk.Toplevel, appDoneCb=None):
+        self.statusLoopId = None
+        self.appDoneCb = appDoneCb
+        self.window = tk.Toplevel(tkRoot, name="server")
+        self.isDoneVar = tk.BooleanVar(master=self.window, value=False)
         #  Addes class name to help desktop top envirement
         self.window.title("Display Server")
         self.server = DispServer()
+
+        weak_logger = weakref.WeakMethod(self.logger)
+
+        def log_proxy(*args, **kwargs):
+            fn = weak_logger()
+            if fn is not None:
+                fn(*args, **kwargs)
 
         # Main Frames
         self.leftFrame = tk.Frame(self.window,
@@ -81,7 +92,7 @@ class GuiDispServer:
                                                       )
         self.pathsGui = guipaths.Paths(pathsWin,
                                        pathsFrame,
-                                       self.logger,
+                                       log_proxy,
                                        self.server.pathsSave)
         self.pathsGui.mainFrame.pack()
         self.pathsGui.show(*self.server.conf.pathsGet())
@@ -91,7 +102,7 @@ class GuiDispServer:
                                                       jd.displays.header)
         self.dispsGui = guidispconf.Disp(dispsWin,
                                          dispsFrame,
-                                         self.logger,
+                                         log_proxy,
                                          self.server.displaysSave,
                                          self.server.conf.getSubPort(),
                                          self.server.newDispIdValidation)
@@ -139,13 +150,23 @@ class GuiDispServer:
             print("Waiting for stop to return")
             time.sleep(1)
         self.window.after(1000, self.on_closingStopCheck)
+        if not self.isDoneVar.get():
+            self.window.wait_variable(self.isDoneVar)  # wait for done
+        del self.isDoneVar
+        time.sleep(2)  # time to read
+        if self.window.winfo_exists():
+            self.window.destroy()
+        if self.appDoneCb is not None: # report done
+            self.appDoneCb()
 
     def on_closingStopCheck(self):
         self.statusGui.updateStatus()
         if self.server.stopClean():
             self.window.update_idletasks()
-            time.sleep(2)
-            self.window.destroy()
+            if self.statusLoopId is not None:  # cancel last status loop 
+                self.window.after_cancel(self.statusLoopId)
+                self.statusLoopId = None
+            self.isDoneVar.set(True)  # report done
         else:
             self.window.after(2000, self.on_closingStopCheck)
 
@@ -155,11 +176,14 @@ class GuiDispServer:
 
     def statusLoop(self):
         self.statusGui.updateStatus()
-        self.window.after(3000, self.statusLoop)
+        self.statusLoopId = self.window.after(3000, self.statusLoop)
 
 
 def main():
-    dp = GuiDispServer()
+    # tk.NoDefaultRoot()
+    root = tk.Tk(className="Disp")
+    root.withdraw()
+    dp = GuiDispServer(root, root.destroy)
     dp.start()
 
 
