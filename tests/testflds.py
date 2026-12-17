@@ -31,8 +31,12 @@ class flds:
                 str)
     txtf2 = Fld("txtf2", "Text2 Field", "Txt2 Fld",
                 str)
+
+    mantxtf = Fld("mantxtf", "Mandatory Text Field", "Man txt Fld",
+                  str)
+
     ref = Fld("ref", "Refference Field", "Ref Fld",
-               str)
+              str)
 
     testtype = Fld("testtype",
                    "Test Type",
@@ -54,6 +58,11 @@ class flds:
                "Int",
                int,
                )
+    intmanf = Fld("intmanf",
+                  "Integer Mandatory Fld",
+                  "Int Man",
+                  int,
+                  )
     floatf = Fld("floatf",
                  "Float Field",
                  "Float",

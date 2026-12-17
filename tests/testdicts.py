@@ -15,6 +15,8 @@ class jDicts:
     mainJd.addFld(ff.floatf, empty.noNaNZero)
     mainJd.addFld(ff.intf, empty.noZero)
     mainJd.addFld(ff.testtype)
+    mainJd.addFld(ff.mantxtf, isMan=False)
+    mainJd.addFld(ff.intmanf, isMan=False)
 
     mainTab = JsoDict("mainTab", "Main Table", "MTab",
                       isEmptyOk=False,
@@ -24,6 +26,7 @@ class jDicts:
     mainTab.addFld(ff.txtf)
     mainTab.addFld(ff.floatf, empty.noNaN)
     mainTab.addFld(ff.intf)
+    mainTab.addFld(ff.intmanf, isMan=False)
     mainTab.addFld(ff.testtype)
     allJds[mainTab.jId] = mainTab
     mainJd.addDict(mainTab)

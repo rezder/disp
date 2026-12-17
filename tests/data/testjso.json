@@ -5,6 +5,7 @@
         "floatf": 101.2,
         "intf": 102,
         "testtype": 20,
+        "intmanf" : 2,
         "mainTab": {
             "Arow1": {
                 "boolf": false,
@@ -18,7 +19,8 @@
                 "txtf": "Help",
                 "floatf": 23.1,
                 "intf": 5,
-                "testtype": 0
+                "testtype": 0,
+                "intmanf" : 3
             },
             "Arow3": {
                 "boolf": true,

@@ -403,7 +403,12 @@ class FldOpt(GuiFld):
             if default is not None:
                 options = [default]
         if default is None:
-            default = options[0]
+            if len(options) != 0:
+                for e in options:
+                    default = e
+                    break
+            else:
+                ValueError("No default and empty set")
 
         super().__init__(parent, fld, width, noCap, empty.ok, True,
                          default, isJson, linkDef, isKey)
