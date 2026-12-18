@@ -1,11 +1,11 @@
 import tkinter as tk
 from disp import guiflds as tkflds
-from disp.jsoflds import JsoPtr, jsoTabComp
+from disp.jsoflds import jsoTabComp
 from disp import guijsontable as gt
 from testflds import flds as tf
 from testdicts import jDicts as td
 from disp.guiflddefs import FldDef
-from disp import jsotk
+
 import testdom
 
 
@@ -132,14 +132,6 @@ class AllTables:
                                          self.window,
                                          mainTabFrame)
         self.mainTab2.mainFrame.pack()
-        tabPtr = JsoPtr([td.mainJd, td.keyRefTab])
-
-        self.keyTab = jsotk.JsoTkTable(jso,
-                                       tabPtr,
-                                       td.allJds,
-                                       self.window,
-                                       self.mainFrame)
-        self.keyTab.tkTab.mainFrame.pack()
 
     def showForm(self, key: str, jso: dict):
         self.clearForm()
@@ -209,15 +201,6 @@ def test_all_table(tk_root, request, fix_jso):
     print("Get")
     mainData, _, _, _ = dp.mainTab2.get()
     assert jsoTabComp(mainData, main)
-    # assert False
-
-
-
-
-
-    # key = "environment.depth.belowTransducer"
-    # v = dp.tabTable.getFldVal(ff.label, key)
-    # assert v == "DBT"
     if request.config.getoption("--inspect"):
         dp.start()
     else:
