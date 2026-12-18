@@ -5,9 +5,7 @@ import copy
 
 from disp.flds import flds as ff
 from disp.jdicts import jDicts as jd
-from disp.jsoflds import JsoDict, JsoPtr, ErrPtr, jsoWalk
-from disp import empty
-from disp import units
+from disp.jsoflds import ErrPtr, jsoWalk
 
 
 class Config:

@@ -6,7 +6,6 @@ from testdicts import jDicts as td
 
 def test_JsoValidationNoErr(fix_jso):
     errList: list[ErrPtr] = list()
-    td.allJds
     ptrs = jsoWalk(fix_jso, td.allJds)
     for ptr in ptrs:
         errs = td.allJds[ptr.lastDict.jId].validate(fix_jso, ptr)

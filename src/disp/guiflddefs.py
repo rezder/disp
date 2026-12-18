@@ -29,7 +29,7 @@ class FldDef:
                  empty: int = empty.ok,
                  isMan: bool = True,
                  isKey: bool = False,
-                 refPtr: JsoPtr = None
+                 foreignTabPtr: JsoPtr = None
                  ):
         if isinstance(fld, Fld):
             self.jsoFld: jsoFld = None
@@ -37,7 +37,7 @@ class FldDef:
             self.empty = empty
             self.isMan = isMan
             self.isKey = isKey
-            self.refPtr = refPtr
+            self.foreignTabPtr = foreignTabPtr
         else:
             jsoFld: JsoFld = fld
             self.jsoFld = jsoFld
@@ -45,7 +45,7 @@ class FldDef:
             self.empty = jsoFld.empty
             self.isMan = jsoFld.isMan
             self.isKey = jsoFld.isKey
-            self.refPtr = jsoFld.refPtr
+            self.foreignTabPtr = jsoFld.foreignTabPtr
 
         self.width = width
         self.tbWidth = tbWidth
@@ -77,7 +77,7 @@ class FldDef:
                      isJson=self.isJson,
                      isDisable=self.isDisable,
                      isKey=self.isKey,
-                     refPtr=self.refPtr)
+                     foreignTabPtr=self.foreignTabPtr)
 
         return res
 

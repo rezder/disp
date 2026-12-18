@@ -384,7 +384,8 @@ class FldBool(GuiFld):
         return txt
 
     def fromStr(self, txt):
-        return bool(txt)
+        value = bool(txt)
+        return value
 
 
 class FldOpt(GuiFld):

@@ -1,6 +1,17 @@
 import json
 
 
+def fromStrBool(txt: str) -> bool:
+    res = True
+    if txt == "False":
+        res = False
+    elif txt == "True":
+        res = True
+    else:
+        raise ValueError("String not possible to translate")
+    return res
+
+
 class Fld:
     """
     This field describes a general field it is before json and gui
@@ -24,6 +35,8 @@ class Fld:
         if toStr is None:
             self.toStr = str
             self.fromStr = fType
+            if fType is bool:
+                self.fromStr = fromStrBool
         self.isDict = False
         if fType == dict:
             self.isDict = True

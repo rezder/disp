@@ -5,17 +5,85 @@ from disp import empty
 from typing import Self
 
 
-def jsoComp(json1: dict, json2: dict) -> bool:
+def jsoSimpleComp(json1: dict, json2: dict) -> bool:
     isEqual = True
     for k, v in json1.items():
-        if json2[k] != v:
+        if k in json2:
+            if json2[k] != v:
+                isEqual = False
+                break
+        else:
             isEqual = False
             break
     if isEqual:
         for k, v in json2.items():
-            if json1[k] != v:
+            if k in json1:
+                if json1[k] != v:
+                    isEqual = False
+                    break
+            else:
                 isEqual = False
                 break
+    return isEqual
+
+
+def jsoComp(jso1: dict, jso2: dict, jsoDicts: dict[str, JsoDict]) -> bool:
+
+    def valueCheck(ptrs, jsos, jsoDicts, isReverse=False):
+        ix1 = 0
+        ix2 = 1
+        if isReverse:
+            ix1 = 1
+            ix2 = 2
+        for ptr1 in ptrs[ix1]:
+            jdict = jsoDicts[ptr1.lastDict.jId]
+            if ptr1.lastDict.isTab:
+                curJso1 = ptr1.get(jsos[ix1])
+                curJso2 = ptr1.get(jsos[ix2])
+            else:
+                curJso1 = ptr1.getJsonObj(jsos[ix1])
+                curJso2 = ptr1.getJsonObj(jsos[ix2])
+            for fldId in curJso1.keys():
+                if fldId not in curJso2.keys():
+                    isEqual = False
+                    break
+                for jId, jf in jdict.allFlds.items():
+                    if curJso1[jId] != curJso2[jId]:
+                        isEqual = False
+                        break
+                if not isEqual:
+                    break
+        return isEqual
+
+    isEqual = True
+    ptr1s = jsoWalk(jso1, jsoDicts)
+    ptr2s = jsoWalk(jso2, jsoDicts)
+    ptrs = [ptr1s, ptr2s]
+    jsos = [jso1, jso2]
+
+    if len(ptr1s) != len(ptr2s):
+        isEqual = False
+    else:
+        isEqual = valueCheck(ptrs, jsos, jsoDicts)
+        if isEqual:
+            isEqual = valueCheck(ptrs, jsos, jsoDicts, isReverse=False)
+
+    return isEqual
+
+
+def jsoTabComp(jso1: dict, jso2: dict) -> bool:
+    isEqual = True
+    for k, row in jso1.items():
+        if k in jso2:
+            if not jsoSimpleComp(row, jso2[k]):
+                isEqual = False
+                break
+        else:
+            isEqual = False
+            break
+    if isEqual:
+        if len(jso1) != len(jso2):
+            isEqual = False
     return isEqual
 
 
@@ -83,22 +151,22 @@ class JsoFld():
     def __init__(self,  # could have parent fld
                  fld: Fld,
                  empty: int,
-                 refPtr: JsoPtr,
+                 foreignTabPtr: JsoPtr,
                  isKey: bool = False,
                  isMan: bool = True
                  ):
         self.fld = fld
         self.empty = empty
-        self.refPtr = refPtr
+        self.foreignTabPtr = foreignTabPtr
         self.isKey = isKey
         self.jId = fld.jId
         self.isMan = isMan
 
     def __repr__(self):
-        txt = "{} empty:{},ref:{}, key:{}"
+        txt = "{} empty:{},foreignTab:{}, key:{}"
         return txt.format(self.jId,
                           empty.numToTxt(self.empty),
-                          self.refPtr, self.isKey)
+                          self.foreignTabPtr, self.isKey)
 
 
 class JsoDict:
@@ -128,16 +196,16 @@ class JsoDict:
         self.manFlds: list[JsoFld] = list()
         self.manDicts: list[Self] = list()
         self.keyFld: JsoFld | None = None
-        self.refFlds: list[JsoFld] = list()
+        self.foreignFlds: list[JsoFld] = list()
         self.cb = valCb
 
     def addFld(self, fld: Fld,
                empty: int = empty.ok,
-               refPtr: JsoPtr | None = None,
+               foreignTabPtr: JsoPtr | None = None,
                isKey: bool = False,
                isMan: bool = True,
                ):
-        jsoFld = JsoFld(fld, empty, refPtr, isKey, isMan)
+        jsoFld = JsoFld(fld, empty, foreignTabPtr, isKey, isMan)
         if isKey:
             self.keyFld = jsoFld
         else:
@@ -145,8 +213,8 @@ class JsoDict:
             self.allIds.append(jsoFld.jId)
             if isMan:
                 self.manFlds.append(jsoFld)
-        if refPtr is not None:
-            self.refFlds.append(jsoFld)
+        if foreignTabPtr is not None:
+            self.foreignFlds.append(jsoFld)
 
     def addDict(self, jsoDict: Self):
         self.allDicts[jsoDict.jId] = jsoDict
@@ -224,24 +292,24 @@ class JsoDict:
                         errPtrs.append(errPtr)
         return errPtrs
 
-    def validate_RefFlds(self, curObj,
-                         curPtr: JsoPtr,
-                         jso: dict,
-                         errPtrs: list[ErrPtr]) -> list[ErrPtr]:
+    def validate_ForeignFlds(self, curObj,
+                             curPtr: JsoPtr,
+                             jso: dict,
+                             errPtrs: list[ErrPtr]) -> list[ErrPtr]:
         kTxt = "@@ is missing from @@"
         mTxt = "@@ has a {} with a value: {} missing from @@"
-        for rf in self.refFlds:
+        for rf in self.foreignFlds:
             rv = None
             if rf is self.keyFld:
                 rv = curPtr.getLastKey()
             else:
                 rv = curObj[rf.jId]
-            if rv not in rf.refPtr.getRows(jso).keys():
+            if rv not in rf.foreignTabPtr.getRows(jso).keys():
                 if rf is self.keyFld:
-                    errPtr = ErrPtr([curPtr, rf.refPtr], kTxt)
+                    errPtr = ErrPtr([curPtr, rf.foreignTabPtr], kTxt)
                     errPtrs.append(errPtr)
                 else:
-                    errPtr = ErrPtr([curPtr+[rf.fld], rf.refPtr],
+                    errPtr = ErrPtr([curPtr+[rf.fld], rf.foreignTabPtr],
                                     mTxt.format(rf.fld.jId, rv))
                     errPtrs.append(errPtr)
 
@@ -260,7 +328,7 @@ class JsoDict:
         errPtrs = self.validate_FldsContent(curObj, curPtr, errPtrs)
 
         if len(errPtrs) == 0:
-            self.validate_RefFlds(curObj, curPtr, jsobj, errPtrs)
+            self.validate_ForeignFlds(curObj, curPtr, jsobj, errPtrs)
 
         if len(errPtrs) == 0 and self.cb is not None:
             if self.isTab:
@@ -273,10 +341,11 @@ class JsoDict:
         return errPtrs
 
     def __repr__(self):
-        txt = "JsoDict: Id:{}, Dicts:{}, Flds:{}".format(self.jId,
-                                                         self.allDicts.values(),
-                                                         self.allFlds.values())
-        return txt
+        txt = "JsoDict: Id:{}, Dicts:{}, Flds:{}"
+        res = txt.format(self.jId,
+                         self.allDicts.values(),
+                         self.allFlds.values())
+        return res
 
 
 class JsoPtr:
@@ -373,6 +442,30 @@ class JsoPtr:
 
         return jso
 
+    def setRows(self, jso: dict, jsoTab: dict) -> dict:
+        keys = list(self.keys)
+        if not self.lastDict.isTab:
+            raise Exception("No table row or table pointer")
+        if len(keys) != self.notabs - 1:
+            raise Exception("No table row or table pointer")
+        dept = len(self.jsoDicts)
+        for jd in self.jsoDicts:
+            dept = dept - 1
+            keyIx = 0
+            if dept != 0:
+                jso = jso[jd.jId]
+                if jd.isTab and keyIx < len(keys):
+                    jso = jso[self.keys[keyIx]]
+                    keyIx = keyIx + 1
+            else:
+                jso = jso[jd.jId]
+                if jd.isTab and keyIx < len(keys):
+                    jso = jso[jd.jId]
+                    jso = jso[self.keys[keyIx]] = jsoTab
+                    keyIx = keyIx + 1
+                else:
+                    jso[jd.jId] = jsoTab
+
     def getJsonObj(self, jso: dict) -> dict:
         if self.lastDict.isTab:
             raise Exception("No object pointer: {}".format(self))
@@ -438,27 +531,16 @@ class ErrPtr:
     """
     def __init__(self, ptrs: list[JsoPtr], txt: str):
         """
-        TODO may this should only be a pointer
-        and text
-        cond>tab>row: txt
-        txt uses ff.headers
-        what about table headers
+        The pointers point to a location and maybe some fields
+        at that location.
+        The err message is created by replacing the @@ with
+        the pointer location. That can be complete or only the
+        last jsodict.
         """
         self.ptrs: list[JsoPtr] = ptrs
         self.txt = txt
 
     def toStr(self, isLong=True) -> str:
-        """TODO
-        This looks strange it could just be
-        txt and list of values as path is also __repr__
-        I dont think it should be here create tex on location.
-        bring ptr and connected flds(not jsFld) for id on gui
-        currently there is two ptr(locations) and one field each
-        maybe it should be a list of pairs.
-        Currently only crossref have two locations
-        and one loacation with two flds.Ptr is basicly af simple select
-
-        """
         errTxt = self.txt.replace("@@", "{}")
         lpTxt = list()
         for p in self.ptrs:

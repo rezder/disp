@@ -76,7 +76,7 @@ class jDicts:
                      isEmptyOk=True,
                      isTab=True,
                      valCb=valAlarms)
-    alarms.addFld(ff.pathId, empty.noEmpty, isKey=True, refPtr=pathsPtr)
+    alarms.addFld(ff.pathId, empty.noEmpty, isKey=True, foreignTabPtr=pathsPtr)
     alarms.addFld(ff.min, empty.noNaN, isMan=False)
     alarms.addFld(ff.max, empty.noNaN, isMan=False)
     allJds[alarms.jId] = alarms
@@ -85,7 +85,7 @@ class jDicts:
     bigs = JsoDict("bigs", "Bigs", "Bigs",
                    isEmptyOk=True,
                    isTab=True)
-    bigs.addFld(ff.pathId, empty.noEmpty, isKey=True, refPtr=pathsPtr)
+    bigs.addFld(ff.pathId, empty.noEmpty, isKey=True, foreignTabPtr=pathsPtr)
     bigs.addFld(ff.limit, empty.noZero)
     bigs.addFld(ff.dpUnit, empty.ok)
     bigs.addFld(ff.dec, empty.ok)
@@ -95,7 +95,7 @@ class jDicts:
     poss = JsoDict("poss", "Positions", "Poss",
                    isEmptyOk=True,
                    isTab=True)
-    poss.addFld(ff.pathId, empty.noEmpty, isKey=True, refPtr=pathsPtr)
+    poss.addFld(ff.pathId, empty.noEmpty, isKey=True, foreignTabPtr=pathsPtr)
     poss.addFld(ff.pos, empty.ok)
     allJds[poss.jId] = poss
 
@@ -111,14 +111,14 @@ class jDicts:
     displays = JsoDict("displays", "Displays", "Displays",
                        isEmptyOk=True, isTab=True)
     displays.addFld(ff.dispId, empty.noEmpty, isKey=True)
-    displays.addFld(ff.view, empty.noEmpty, refPtr=viewsPtr)
+    displays.addFld(ff.view, empty.noEmpty, foreignTabPtr=viewsPtr)
     allJds[displays.jId] = displays
     conf.addDict(displays)
     dispPtr = JsoPtr([conf, displays])
 
     macs = JsoDict("macs", "MAC Addresses", "MACs",
                    isEmptyOk=True, isTab=True)
-    macs.addFld(ff.dispId, empty.noEmpty, isKey=True, refPtr=dispPtr)
+    macs.addFld(ff.dispId, empty.noEmpty, isKey=True, foreignTabPtr=dispPtr)
     macs.addFld(ff.addr, empty.noEmpty)
     macs.addFld(ff.disable, empty.ok)
     allJds[macs.jId] = macs

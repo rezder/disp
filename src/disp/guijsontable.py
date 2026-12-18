@@ -287,7 +287,7 @@ class Table:
                         guiFld.show(k)
                     else:
                         # guiFld.clear() bad with linked field
-                        # And dont ehink it is needed flds are
+                        # And I dont think it is needed as flds are
                         # cleared
                         pass
 

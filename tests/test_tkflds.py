@@ -4,7 +4,7 @@ from testflds import flds as tf
 from testdicts import jDicts as td
 from disp import guiflds as gf
 import testdom
-from disp.jsoflds import jsoComp, jsoInerJoin, jsoOuterJoin
+from disp.jsoflds import jsoSimpleComp, jsoInerJoin, jsoOuterJoin
 from disp import empty
 from disp.fld import Fld
 
@@ -105,7 +105,7 @@ def test_FldDict(tk_window):
          "thk": 3}
     tkFld.show(d)
     dout = tkFld.get()
-    assert jsoComp(d, dout)
+    assert jsoSimpleComp(d, dout)
 
 
 def test_FldEntry(tk_window):

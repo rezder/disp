@@ -3,7 +3,7 @@ import sys
 
 from disp import guipaths as gp
 from disp import guiflds as gf
-from disp.jsoflds import jsoComp
+from disp.jsoflds import jsoSimpleComp
 from disp import guijsontable as gt
 from disp.flds import paths as PathsFlds
 from disp.flds import disp as DispFlds
@@ -33,7 +33,7 @@ class TestTable:
         path2, jsonObj2 = self.row.get()
         if path2 != path:
             print("failed there should be no change")
-        if not jsoComp(jsonObj2, self.jsonObj[path]):
+        if not jsoSimpleComp(jsonObj2, self.jsonObj[path]):
             print("failed there should be no change")
 
         self.row.mainFrame.pack()
@@ -59,7 +59,7 @@ class TestTable:
                 if key not in jsonObjDel:
                     print("Error key is missing: {}".format(key))
                 else:
-                    if not jsoComp(row, jsonObjDel[key]):
+                    if not jsoSimpleComp(row, jsonObjDel[key]):
                         print("Error on key:{}".format(key))
 
         tab = self.conf.viewsGetView("Default")
@@ -72,7 +72,7 @@ class TestTable:
         self.tabTable.mainFrame.pack()
         self.tabTable.show(tab)
         tabNew, _, _, _ = self.tabTable.get()
-        if not jsoComp(tab, tabNew):
+        if not jsoSimpleComp(tab, tabNew):
             print("tab old:")
             print(tab)
             print("tab new:")

@@ -36,7 +36,7 @@ class jDicts:
                         isEmptyOk=True,
                         isTab=True)
     keyRefTab.addFld(ff.key1, empty=empty.noEmpty,
-                     isKey=True, refPtr=mainTabPtr)
+                     isKey=True, foreignTabPtr=mainTabPtr)
     keyRefTab.addFld(ff.txtf1, empty=empty.noEmpty)
     keyRefTab.addFld(ff.floatf1, empty=empty.noNaNZero)
     allJds[keyRefTab.jId] = keyRefTab
@@ -46,7 +46,7 @@ class jDicts:
                         isEmptyOk=True,
                         isTab=True)
     fldRefTab.addFld(ff.key2, empty=empty.noEmpty, isKey=True)
-    fldRefTab.addFld(ff.ref, empty=empty.noEmpty, refPtr=mainTabPtr)
+    fldRefTab.addFld(ff.ref, empty=empty.noEmpty, foreignTabPtr=mainTabPtr)
     #  TODO empty ref field
     fldRefTab.addFld(ff.boolf)
     allJds[fldRefTab.jId] = fldRefTab

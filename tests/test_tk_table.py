@@ -1,10 +1,11 @@
 import tkinter as tk
 from disp import guiflds as tkflds
-from disp.jsoflds import jsoComp
+from disp.jsoflds import JsoPtr, jsoTabComp
 from disp import guijsontable as gt
 from testflds import flds as tf
 from testdicts import jDicts as td
 from disp.guiflddefs import FldDef
+from disp import jsotk
 import testdom
 
 
@@ -22,10 +23,10 @@ class maingf:
     intf = FldDef(td.mainTab.getJsoFld(tf.intf),
                   15, 3, tkflds.FldEntry)
     testtype = FldDef(td.mainTab.getJsoFld(tf.testtype),
-                      15, 10, tkflds.FldOpt)
+                      15, 10, tkflds.FldOpt,
+                      defaultVal=testdom.flow)
     intmanf = FldDef(td.mainTab.getJsoFld(tf.intmanf),
-                     15, 10, tkflds.FldEntry,
-                     defaultVal=testdom.flow)
+                     15, 10, tkflds.FldEntry)
 
 
 class keyrefgf:
@@ -120,6 +121,7 @@ class AllTables:
         txtf.mainFrame.grid(row=3, column=1, sticky="ew")
         self.fldDefs.append(maingf.txtf)
         self.formflds[txtf.id] = txtf
+
         mainTabFrame = tk.Frame(self.mainFrame)
         mainTabFrame.pack()
         self.mainTab1 = self.createTable(tkflds.FldEntry,
@@ -130,6 +132,14 @@ class AllTables:
                                          self.window,
                                          mainTabFrame)
         self.mainTab2.mainFrame.pack()
+        tabPtr = JsoPtr([td.mainJd, td.keyRefTab])
+
+        self.keyTab = jsotk.JsoTkTable(jso,
+                                       tabPtr,
+                                       td.allJds,
+                                       self.window,
+                                       self.mainFrame)
+        self.keyTab.tkTab.mainFrame.pack()
 
     def showForm(self, key: str, jso: dict):
         self.clearForm()
@@ -183,12 +193,28 @@ class AllTables:
 
 
 def test_all_table(tk_root, request, fix_jso):
+    print()
     dp = AllTables(tk_root, fix_jso)
     main = fix_jso[td.mainJd.jId][td.mainTab.jId]
     key = "Arow1"
     dp.showForm(key, main[key])
+    print("Table 1")
     dp.mainTab1.show(main)
+    print("Table 2")
     dp.mainTab2.show(main)
+    mainData, _, _, _ = dp.mainTab2.get()
+    dp.mainTab2.popUpMenuDisableItem("Copy Row")
+    print("Validate")
+    assert dp.mainTab1.validate()
+    print("Get")
+    mainData, _, _, _ = dp.mainTab2.get()
+    assert jsoTabComp(mainData, main)
+    # assert False
+
+
+
+
+
     # key = "environment.depth.belowTransducer"
     # v = dp.tabTable.getFldVal(ff.label, key)
     # assert v == "DBT"
