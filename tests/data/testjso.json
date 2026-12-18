@@ -73,7 +73,7 @@
                 }
             },
             "Crow2": {
-                "boolf": false,
+                "boolf": true,
                 "txtf": "Data",
                 "floatf": 32.0,
                 "intf": 4,

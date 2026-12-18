@@ -15,7 +15,6 @@ class maingf:
                    15, 5, tkflds.FldEntry)
     boolf = FldDef(td.mainTab.getJsoFld(tf.boolf),
                    1, 1, tkflds.FldBool, defaultVal=True)
-    #  TODO boolean fails visable
     txtf = FldDef(td.mainTab.getJsoFld(tf.txtf),
                   15, 10, tkflds.FldEntry)
     floatf = FldDef(td.mainTab.getJsoFld(tf.floatf),
