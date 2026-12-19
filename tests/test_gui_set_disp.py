@@ -1,5 +1,4 @@
 import tkinter as tk
-import sys
 
 from disp.guisettings import Sett
 from disp.guidispconf import Disp
@@ -8,11 +7,11 @@ from disp.flds import settings as dd
 from disp.config import Config
 
 
-class TestGui:
+class Gui:
 
-    def __init__(self):
+    def __init__(self, tk_win):
         self.conff = Config()
-        self.window = tk.Tk()
+        self.window = tk_win
         self.window.title("Test Gui")
         self.mainFrame = tk.Frame(self.window)
         self.mainFrame.pack()
@@ -65,13 +64,24 @@ class TestGui:
         return txt, errPtrs
 
     def stop(self):
-        self.window.destroy()
+        self.window.withdraw()
+        for w in self.window.winfo_children():
+            w.destroy()
+        for seq in self.window.bind():
+            self.window.unbind(seq)
 
     def start(self):
-        if len(sys.argv) > 1 and sys.argv[1] == "-t":
-            self.window.after(1000, self.stop)
-        self.window.mainloop()
+        try:
+            self.window.deiconify()
+            self.window.focus_force()
+            self.window.mainloop()
+        finally:
+            self.stop()
 
 
-dp = TestGui()
-dp.start()
+def test_gui_sett_disp(tk_root, request):
+    gui = Gui(tk_root)
+    if request.config.getoption("--inspect"):
+        gui.start()
+    else:
+        gui.stop()

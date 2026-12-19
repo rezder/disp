@@ -112,7 +112,9 @@ class GuiFld:
         if inData is not None:
             data = self.toStr(inData)
         elif self.isMan:
-            raise ValueError("None is for non mandatory field only")
+            txt = f"None is for non mandatory field only. Field: {self.fld}"
+            # TODO Maybe used when cleared i think
+            raise ValueError(txt)
         self.fldVar.set(data)
 
     def bindHead(self, seq: str, cb):  # TODO maybe we need the 3.argument add
@@ -582,13 +584,16 @@ class JsonFilter:
             temp = list(sorted(self.items.keys()))
             for v in self.negfilter:
                 temp.remove(v)
-            sortList = [None]
+            sortList = [""]
             sortList.extend(temp)
         else:
             s = set()
             for r in self.items.values():
                 s.add(r[self.dpFld.jId])
             ll = list(sorted(s))
+            # TODO if mandatory and None is not alowed
+            # but it is the first value selected when
+            # cleared. Should None be allowed
             sortList = [None]
             sortList.extend(ll)
         return sortList

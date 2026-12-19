@@ -6,9 +6,9 @@ from disp.config import Config
 from disp.flds import flds as ff
 
 
-class TestPaths:
-    def __init__(self):
-        self.window = tk.Tk()
+class PathsGui:
+    def __init__(self, win):
+        self.window = win
         self.window.title("Test paths")
         conf = Config(True)
         self.tPathsJson = conf.pathsGet()
@@ -20,12 +20,19 @@ class TestPaths:
         self.paths.show(*self.tPathsJson)
 
     def stop(self):
-        self.window.destroy()
+        self.window.withdraw()
+        for w in self.window.winfo_children():
+            w.destroy()
+        for seq in self.window.bind():
+            self.window.unbind(seq)
 
     def start(self):
-        if len(sys.argv) > 1 and sys.argv[1] == "-t":
-            self.window.after(1000, self.stop)
-        self.window.mainloop()
+        try:
+            self.window.deiconify()
+            self.window.focus_force()
+            self.window.mainloop()
+        finally:
+            self.stop()
 
     def logger(self, txt):
         print(txt)
@@ -44,5 +51,9 @@ class TestPaths:
         return isOk, errTxt, pathJson
 
 
-dp = TestPaths()
-dp.start()
+def test_paths(tk_root, request):
+    gui = PathsGui(tk_root)
+    if request.config.getoption("--inspect"):
+        gui.start()
+    else:
+        gui.stop()

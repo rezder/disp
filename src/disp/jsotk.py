@@ -20,6 +20,7 @@ class JsoTkTable():
         self.ptr = ptr
         self.jsoTable = ptr.getRows(self.jso)
         self.jsoDict = jsoDicts[ptr.lastDict.jId]
+        self.jId = ptr.lastDict.jId
         self.jsoDicts = jsoDicts
         self.foreignFlds: list[JsoFld] = list()
         guiFlds: list[FldDef] = list()
@@ -59,12 +60,15 @@ class JsoTkTable():
                            saveFn=self.save,
                            reloadFn=self.reload)
         self.tkTab.bindAllVisFields("<ButtonRelease-1>", self.clickFldCb)
-        self.tkTab.show(self.jsoTable)
+        self.tkTab.show(self.jsoTable)  # Peels of object fields
 
         for f in self.foreignFlds:
             foreignTab = f.foreignTabPtr.getRows(self.jso)
             fldsJson = {f.fld.jId: foreignTab}
             self.tkTab.setTabFldsJson(fldsJson)
+
+    def getTab(self) -> Table:
+        return self.tkTab
 
     def clickFldCb(self, key, fld, event):
         print(f"Fld:{fld.jId} row: {key}")

@@ -5,7 +5,6 @@ from disp.status import Status
 from disp.skdata import SkData
 from disp import ble
 from disp.config import Config
-from disp.dispdata import DispData
 
 
 def creatDummyMsg(skData, path, value, bufSize) -> bytes:
@@ -28,8 +27,7 @@ async def main():
     dd = creatDummyMsg(skData, path, 39, 0)
     dd = creatDummyMsg(skData, path, None, 0)
     dds[path] = dd
-
-    print(dds)
+    print(f"Display messagess:\n{dds}\n")
     id = "b1"
     mac = "24:ec:4a:2c:50:09"
     display = ble.Display(id, mac, status)
@@ -39,9 +37,11 @@ async def main():
     await asyncio.sleep(3)
     display.checkConnTask()
     (ok, txt, _, _, _, _) = status.getStatus()
-    print(txt)
+    print(f"Status from server:{txt}")
+    print()
     if display.connTask is not None:
         print("Conncting to {} failed".format(mac))
+        print("Ending test early")
         return
     ts = time.monotonic()
     curPaths = set()

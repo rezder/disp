@@ -76,6 +76,7 @@ def jsoTabComp(jso1: dict, jso2: dict) -> bool:
     for k, row in jso1.items():
         if k in jso2:
             if not jsoSimpleComp(row, jso2[k]):
+                print(f"key:{k}:\n{row}\n{jso2[k]}")
                 isEqual = False
                 break
         else:
@@ -431,8 +432,8 @@ class JsoPtr:
         if len(keys) == self.noTabs:  # row pointer
             keys = keys[:-1]  # change to table(rows)
         if len(keys) == self.noTabs - 1:
+            keyIx = 0
             for jd in self.jsoDicts:
-                keyIx = 0
                 jso = jso[jd.jId]
                 if jd.isTab and keyIx < len(keys):
                     jso = jso[self.keys[keyIx]]

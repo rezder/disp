@@ -131,7 +131,7 @@ async def signalkMsg(ws, displays: Displays, skData, status):
 
 def parseSkUpdates(skMsg: str,
                    skData,
-                   status: Status) -> list[tuple[DispData, str]]:
+                   status: Status) -> dict[str, DispData]:
     """
     Parse the signal k websocet delta updates messages.
 
