@@ -60,10 +60,8 @@ def test_tables_setup(tk_window, fix_jso):
                                   tk_window,
                                   mainFrame)
     parrentTab.tkTab.mainFrame.pack()
-    # TODO
-    # tabs[parrentTab.jId] = parrentTab
-    # setGetComp(tabs, fix_jso)
-    # cant handle jsoDicts in flds
+    tabs[parrentTab.jId] = parrentTab
+    setGetComp(tabs, fix_jso)
     tabPtr = JsoPtr([td.mainJd, td.parrentTab, td.childTab], keys=["Crow1"])
     childTab = jsotk.JsoTkTable(jso,
                                 tabPtr,

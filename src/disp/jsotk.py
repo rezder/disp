@@ -5,6 +5,7 @@ from disp.guijsontable import Table
 from disp.guiflddefs import FldDef
 from disp import guiflds
 from disp.jsoflds import ErrPtr, jsoWalk, JsoFld
+from disp.fld import Fld
 
 
 class JsoTkTable():
@@ -54,6 +55,15 @@ class JsoTkTable():
             keygf = FldDef(self.jsoDict.keyFld,
                            maxKeyl, maxKeyl, guiflds.FldOpt)
             self.foreignFlds.append(self.jsoDict.keyFld)
+        for jId, jsoSubDict in self.jsoDict.allDicts.items():
+            if jsoSubDict.isTab:
+                subFld = Fld(jsoSubDict.jId,
+                             jsoSubDict.header,
+                             jsoSubDict.shortHeader,
+                             dict
+                             )
+                subgf = FldDef(subFld, 0, 0, guiflds.FldLabel, isVis=False)
+                guiFlds.append(subgf)
 
         guiFlds.insert(0, keygf)
         self.tkTab = Table(win, frame, keygf, guiFlds,
