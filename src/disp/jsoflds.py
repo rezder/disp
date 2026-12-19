@@ -313,9 +313,9 @@ class JsoPtr:
         if len(keys) != self.notabs - 1:
             raise Exception("No table row or table pointer")
         dept = len(self.jsoDicts)
+        keyIx = 0
         for jd in self.jsoDicts:
             dept = dept - 1
-            keyIx = 0
             if dept != 0:
                 jso = jso[jd.jId]
                 if jd.isTab and keyIx < len(keys):
@@ -350,7 +350,7 @@ class JsoPtr:
             sres = lres
             if jd.isTab and keyIx < len(self.keys):
                 lres = lres + "->"
-                keyTxt = jd.shortHeader[:-1]  # ex path
+                keyTxt = jd.keyFld.fld.shortHeader
                 keyTxt = keyTxt + ":"
                 keyTxt = keyTxt + self.keys[keyIx]  # ex ..dept.below..
                 lres = lres + keyTxt

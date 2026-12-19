@@ -10,12 +10,12 @@ def test(conf):
     keys = ["navigation.courseRhumbline.nextPoint.distance"]
     ptr1 = JsoPtr(flds, keys, [ff.label])
     v = ptr1.path()
-    e = "Conf->Paths->Path:navigation.courseRhumbline.nextPoint.distance"
+    e = "Conf->Paths->Path ID:navigation.courseRhumbline.nextPoint.distance"
     if v != e:
         print("Expected {} got {}".format(e, v))
 
     v = ptr1.path(isLong=False)
-    e = "Path:navigation.courseRhumbline.nextPoint.distance"
+    e = "Path ID:navigation.courseRhumbline.nextPoint.distance"
     if v != e:
         print("Expected {} got {}".format(e, v))
     v = ptr1.getValues(conf)
@@ -31,6 +31,9 @@ def test(conf):
     d["pos"] = 1
     if v != d:
         print("Expected {} got {}".format(e, v))
+
+    ptr = JsoPtr([jd.conf, jd.views, jd.poss], keys=["Default"])
+    assert len(ptr.getRows(conf)) == 4
 
     ptr = JsoPtr([jd.conf, jd.paths], [])
     v = len(ptr.getRows(conf))
