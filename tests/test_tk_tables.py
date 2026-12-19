@@ -4,7 +4,7 @@ import copy
 from disp import jsotk
 from disp.jsoflds import JsoPtr
 from testdicts import jDicts as td
-from disp.jsoflds import jsoTabComp
+from disp.jso import jsoTabComp
 
 
 def setGetComp(tabs: dict[str, jsotk.JsoTkTable], jso):

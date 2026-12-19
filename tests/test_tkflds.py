@@ -4,7 +4,7 @@ from testflds import flds as tf
 from testdicts import jDicts as td
 from disp import guiflds as gf
 import testdom
-from disp.jsoflds import jsoSimpleComp, jsoInerJoin, jsoOuterJoin
+from disp.jso import jsoSimpleComp, jsoInerJoin, jsoOuterJoin
 from disp import empty
 from disp.fld import Fld
 

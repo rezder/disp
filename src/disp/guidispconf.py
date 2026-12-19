@@ -5,7 +5,7 @@ from disp import guiflds as gf
 from disp.jdicts import jDicts as jd
 from disp.guijsontable import Table
 from disp.flds import disp as df
-from disp.jsoflds import jsoOuterJoin, jsoOuterJsonSplit
+from disp.jso import jsoOuterJoin, jsoOuterJsonSplit
 from disp.gui import BORDER_COLOR, BORDER_WIDTH
 from disp import guimenu
 from disp import guiserial

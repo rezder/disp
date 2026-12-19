@@ -1,6 +1,6 @@
 import tkinter as tk
 from disp import guiflds as tkflds
-from disp.jsoflds import jsoTabComp
+from disp.jso import jsoTabComp
 from disp import guijsontable as gt
 from testflds import flds as tf
 from testdicts import jDicts as td

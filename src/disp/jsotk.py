@@ -4,7 +4,8 @@ from disp.jsoflds import JsoPtr, JsoDict
 from disp.guijsontable import Table
 from disp.guiflddefs import FldDef
 from disp import guiflds
-from disp.jsoflds import ErrPtr, jsoWalk, JsoFld
+from disp.jsoflds import ErrPtr, JsoFld
+from disp.jso import jsoWalk
 from disp.fld import Fld
 
 
