@@ -1,6 +1,6 @@
 from typing import NewType
 
-from disp.jsoflds import JsoDict, JsoPtr
+from disp.jsoflds import JsoDict, JsoPtr, ErrPtr
 
 
 Jso = NewType("Jso", dict)
@@ -19,13 +19,20 @@ class JsoFile:
         self.rootDict = JsoDict
 
 
-def jsoWalk(obj: dict, jsoDicts: dict[str, JsoDict]) -> list[JsoPtr]:
+def jsoWalk(obj: dict,
+            jsoDicts: dict[str, JsoDict],
+            root: JsoDict) -> tuple[list[JsoPtr], ErrPtr]:
     """ Collect jsoptrs for all objects in jso"""
+    errPtr = None
     ptrList: list[JsoPtr] = list()
-    curPtr = JsoPtr([])
-    jsoWalk_recursiv(obj, jsoDicts, curPtr, ptrList)
+    if root.jId in obj:
+        curPtr = JsoPtr([root])
+        ptrList.append(curPtr)
+        jsoWalk_recursiv(obj[root.jId], jsoDicts, curPtr, ptrList)
+    else:
+        errPtr = ErrPtr([root], "@@ does not exist")
 
-    return ptrList
+    return ptrList, errPtr
 
 
 def jsoWalk_recursiv(obj: dict,
@@ -73,7 +80,8 @@ def jsoSimpleComp(json1: dict, json2: dict) -> bool:
     return isEqual
 
 
-def jsoComp(jso1: dict, jso2: dict, jsoDicts: dict[str, JsoDict]) -> bool:
+def jsoComp(jso1: dict, jso2: dict,
+            jsoDicts: dict[str, JsoDict], root: JsoDict) -> bool:
 
     def valueCheck(ptrs, jsos, jsoDicts, isReverse=False):
         ix1 = 0
@@ -102,8 +110,8 @@ def jsoComp(jso1: dict, jso2: dict, jsoDicts: dict[str, JsoDict]) -> bool:
         return isEqual
 
     isEqual = True
-    ptr1s = jsoWalk(jso1, jsoDicts)
-    ptr2s = jsoWalk(jso2, jsoDicts)
+    ptr1s, _ = jsoWalk(jso1, jsoDicts, root)
+    ptr2s, _ = jsoWalk(jso2, jsoDicts, root)
     ptrs = [ptr1s, ptr2s]
     jsos = [jso1, jso2]
 

@@ -158,6 +158,7 @@ class Config:
             self.conf = self.conff[jd.conf.jId]
         self.oldConff = copy.deepcopy(self.conff)
         self.jsoDicts = jd.allJds
+        self.jsoDictsRoot = jd.root
         errTxt, errList = self.validate()
         if len(errList) != 0:
             raise Exception("Config load error: {}".format(errTxt))
@@ -306,10 +307,16 @@ class Config:
 
     def validate(self) -> tuple[str, list[ErrPtr]]:
         errList: list[ErrPtr] = list()
-        ptrs = jsoWalk(self.conff, self.jsoDicts)
-        for ptr in ptrs:
-            errs = self.jsoDicts[ptr.lastDict.jId].validate(self.conff, ptr)
-            errList.extend(errs)
+        if len(errList) == 0:
+            ptrs, errPtr = jsoWalk(self.conff, self.jsoDicts, self.jsoDictsRoot)
+            if errPtr is None:
+                for ptr in ptrs:
+                    jsoDict = self.jsoDicts[ptr.lastDict.jId]
+                    errs = jsoDict.validate(self.conff, ptr)
+                    errList.extend(errs)
+            else:
+                errList.append(errPtr)
+
         errTxt = ""
         errNo = len(errList)
         if errNo != 0:

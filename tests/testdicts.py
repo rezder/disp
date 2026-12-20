@@ -1,22 +1,11 @@
 
-from disp.jsoflds import JsoDict, JsoPtr
+from disp.jsoflds import JsoDict
 from disp import empty
 from testflds import flds as ff
 
 
 class jDicts:
     allJds: dict[str, JsoDict] = dict()
-    mainJd = JsoDict("mainJd",
-                     "Main Json Dict",
-                     "Main JD",
-                     isEmptyOk=False)
-    mainJd.addFld(ff.boolf)
-    mainJd.addFld(ff.txtf, empty=empty.noEmpty)
-    mainJd.addFld(ff.floatf, empty.noNaNZero)
-    mainJd.addFld(ff.intf, empty.noZero)
-    mainJd.addFld(ff.testtype)
-    mainJd.addFld(ff.mantxtf, isMan=False)
-    mainJd.addFld(ff.intmanf, isMan=False)
 
     mainTab = JsoDict("mainTab", "Main Table", "MTab",
                       isEmptyOk=False,
@@ -29,28 +18,24 @@ class jDicts:
     mainTab.addFld(ff.intmanf, isMan=False)
     mainTab.addFld(ff.testtype)
     allJds[mainTab.jId] = mainTab
-    mainJd.addDict(mainTab)
-    mainTabPtr = JsoPtr([mainJd, mainTab])
 
     keyRefTab = JsoDict("keyRefTab", "Key Refference Table", "KTab",
                         isEmptyOk=True,
                         isTab=True)
     keyRefTab.addFld(ff.key1, empty=empty.noEmpty,
-                     isKey=True, foreignTabPtr=mainTabPtr)
+                     isKey=True, foreignTab=mainTab)
     keyRefTab.addFld(ff.txtf1, empty=empty.noEmpty)
     keyRefTab.addFld(ff.floatf1, empty=empty.noNaNZero)
     allJds[keyRefTab.jId] = keyRefTab
-    mainJd.addDict(keyRefTab)
 
     fldRefTab = JsoDict("fldRefTab", "Field Refference Table", "FTab",
                         isEmptyOk=True,
                         isTab=True)
     fldRefTab.addFld(ff.key2, empty=empty.noEmpty, isKey=True)
-    fldRefTab.addFld(ff.ref, empty=empty.noEmpty, foreignTabPtr=mainTabPtr)
+    fldRefTab.addFld(ff.ref, empty=empty.noEmpty, foreignTab=mainTab)
     #  TODO empty ref field
     fldRefTab.addFld(ff.boolf)
     allJds[fldRefTab.jId] = fldRefTab
-    mainJd.addDict(fldRefTab)
 
     childTab = JsoDict("childTab", "Child Table", "CTab",
                        isEmptyOk=False,
@@ -71,5 +56,21 @@ class jDicts:
     parrentTab.addFld(ff.testtype)
     parrentTab.addDict(childTab)
     allJds[parrentTab.jId] = parrentTab
+
+    mainJd = JsoDict("mainJd",
+                     "Main Json Dict",
+                     "Main JD",
+                     isEmptyOk=False)
+    mainJd.addFld(ff.boolf)
+    mainJd.addFld(ff.txtf, empty=empty.noEmpty)
+    mainJd.addFld(ff.floatf, empty.noNaNZero)
+    mainJd.addFld(ff.intf, empty.noZero)
+    mainJd.addFld(ff.testtype)
+    mainJd.addFld(ff.mantxtf, isMan=False)
+    mainJd.addFld(ff.intmanf, isMan=False)
+    mainJd.addDict(mainTab)
+    mainJd.addDict(keyRefTab)
+    mainJd.addDict(fldRefTab)
     mainJd.addDict(parrentTab)
     allJds[mainJd.jId] = mainJd
+    root = mainJd

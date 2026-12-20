@@ -13,10 +13,13 @@ def test_Error():
 
     confJsoDicts = jd.allJds
     errList: list[ErrPtr] = list()
-    ptrs = jsoWalk(jsoConf, confJsoDicts)
-    for ptr in ptrs:
-        errs = confJsoDicts[ptr.lastDict.jId].validate(jsoConf, ptr)
-        errList.extend(errs)
+    ptrs, errPtr = jsoWalk(jsoConf, confJsoDicts, jd.root)
+    if errPtr is None:
+        for ptr in ptrs:
+            errs = confJsoDicts[ptr.lastDict.jId].validate(jsoConf, ptr)
+            errList.extend(errs)
+    else:
+        errList.append(errPtr)
     errTxt = ""
     errNo = len(errList)
     if errNo != 0:

@@ -15,13 +15,13 @@ class JsoFld():
     def __init__(self,  # could have parent fld
                  fld: Fld,
                  empty: int,
-                 foreignTabPtr: JsoPtr,
+                 foreignTab: JsoDict,
                  isKey: bool = False,
                  isMan: bool = True
                  ):
         self.fld = fld
         self.empty = empty
-        self.foreignTabPtr = foreignTabPtr
+        self.foreignTab = foreignTab
         self.isKey = isKey
         self.jId = fld.jId
         self.isMan = isMan
@@ -30,7 +30,7 @@ class JsoFld():
         txt = "{} empty:{},foreignTab:{}, key:{}"
         return txt.format(self.jId,
                           empty.numToTxt(self.empty),
-                          self.foreignTabPtr, self.isKey)
+                          self.foreignTab, self.isKey)
 
 
 class JsoDict:
@@ -65,11 +65,11 @@ class JsoDict:
 
     def addFld(self, fld: Fld,
                empty: int = empty.ok,
-               foreignTabPtr: JsoPtr | None = None,
+               foreignTab: Self | None = None,
                isKey: bool = False,
                isMan: bool = True,
                ):
-        jsoFld = JsoFld(fld, empty, foreignTabPtr, isKey, isMan)
+        jsoFld = JsoFld(fld, empty, foreignTab, isKey, isMan)
         if isKey:
             self.keyFld = jsoFld
         else:
@@ -77,7 +77,7 @@ class JsoDict:
             self.allIds.append(jsoFld.jId)
             if isMan:
                 self.manFlds.append(jsoFld)
-        if foreignTabPtr is not None:
+        if foreignTab is not None:
             self.foreignFlds.append(jsoFld)
 
     def addDict(self, jsoDict: Self):
@@ -168,12 +168,13 @@ class JsoDict:
                 rv = curPtr.getLastKey()
             else:
                 rv = curObj[rf.jId]
-            if rv not in rf.foreignTabPtr.getRows(jso).keys():
+            foreignTabPtr = JsoPtr([curPtr.root, rf.foreignTab])
+            if rv not in foreignTabPtr.getRows(jso).keys():
                 if rf is self.keyFld:
-                    errPtr = ErrPtr([curPtr, rf.foreignTabPtr], kTxt)
+                    errPtr = ErrPtr([curPtr, foreignTabPtr], kTxt)
                     errPtrs.append(errPtr)
                 else:
-                    errPtr = ErrPtr([curPtr+[rf.fld], rf.foreignTabPtr],
+                    errPtr = ErrPtr([curPtr+[rf.fld], foreignTabPtr],
                                     mTxt.format(rf.fld.jId, rv))
                     errPtrs.append(errPtr)
 
@@ -219,6 +220,9 @@ class JsoPtr:
     def __init__(self, jsoDicts: list[JsoDict],
                  keys: list[str] = [],
                  flds: list[Fld] = [],):
+        self.root: JsoDict | None = None
+        if len(jsoDicts) > 0:
+            self.root = jsoDicts[0]
         self.jsoDicts: list[JsoDict] = jsoDicts
         self.keys: list[str] = keys
         no = 0

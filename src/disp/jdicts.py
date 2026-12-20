@@ -1,5 +1,5 @@
 
-from disp.jsoflds import JsoDict, ErrPtr, JsoPtr
+from disp.jsoflds import JsoDict, ErrPtr
 from disp.flds import flds as ff
 from disp import units
 from disp import empty
@@ -52,8 +52,7 @@ def valAlarms(alarm, ptr, alarms) -> list[ErrPtr]:
 
 class jDicts:
     allJds: dict[str, JsoDict] = dict()
-    conf = JsoDict("conf", "Server Configuration", "Conf",
-                   isEmptyOk=False)
+    
 
     paths = JsoDict("paths", "Paths", "Paths",
                     isEmptyOk=False,
@@ -69,33 +68,28 @@ class jDicts:
     paths.addFld(ff.bufFreq, empty.ok)
     allJds[paths.jId] = paths
 
-    conf.addDict(paths)
-    pathsPtr = JsoPtr([conf, paths])
-
     alarms = JsoDict("alarms", "Alarms", "Alarms",
                      isEmptyOk=True,
                      isTab=True,
                      valCb=valAlarms)
-    alarms.addFld(ff.pathId, empty.noEmpty, isKey=True, foreignTabPtr=pathsPtr)
+    alarms.addFld(ff.pathId, empty.noEmpty, isKey=True, foreignTab=paths)
     alarms.addFld(ff.min, empty.noNaN, isMan=False)
     alarms.addFld(ff.max, empty.noNaN, isMan=False)
     allJds[alarms.jId] = alarms
-    conf.addDict(alarms)
 
     bigs = JsoDict("bigs", "Bigs", "Bigs",
                    isEmptyOk=True,
                    isTab=True)
-    bigs.addFld(ff.pathId, empty.noEmpty, isKey=True, foreignTabPtr=pathsPtr)
+    bigs.addFld(ff.pathId, empty.noEmpty, isKey=True, foreignTab=paths)
     bigs.addFld(ff.limit, empty.noZero)
     bigs.addFld(ff.dpUnit, empty.ok)
     bigs.addFld(ff.dec, empty.ok)
     allJds[bigs.jId] = bigs
-    conf.addDict(bigs)
 
     poss = JsoDict("poss", "Positions", "Poss",
                    isEmptyOk=True,
                    isTab=True)
-    poss.addFld(ff.pathId, empty.noEmpty, isKey=True, foreignTabPtr=pathsPtr)
+    poss.addFld(ff.pathId, empty.noEmpty, isKey=True, foreignTab=paths)
     poss.addFld(ff.pos, empty.ok)
     allJds[poss.jId] = poss
 
@@ -105,27 +99,32 @@ class jDicts:
     views.addFld(ff.viewId, empty.noEmpty, isKey=True)
     views.addDict(poss)
     allJds[views.jId] = views
-    conf.addDict(views)
-    viewsPtr = JsoPtr([conf, views])
 
     displays = JsoDict("displays", "Displays", "Displays",
                        isEmptyOk=True, isTab=True)
     displays.addFld(ff.dispId, empty.noEmpty, isKey=True)
-    displays.addFld(ff.view, empty.noEmpty, foreignTabPtr=viewsPtr)
+    displays.addFld(ff.view, empty.noEmpty, foreignTab=views)
     allJds[displays.jId] = displays
-    conf.addDict(displays)
-    dispPtr = JsoPtr([conf, displays])
 
     macs = JsoDict("macs", "MAC Addresses", "MACs",
                    isEmptyOk=True, isTab=True)
-    macs.addFld(ff.dispId, empty.noEmpty, isKey=True, foreignTabPtr=dispPtr)
+    macs.addFld(ff.dispId, empty.noEmpty, isKey=True, foreignTab=displays)
     macs.addFld(ff.addr, empty.noEmpty)
     macs.addFld(ff.disable, empty.ok)
     allJds[macs.jId] = macs
-    conf.addDict(macs)
 
+    conf = JsoDict("conf", "Server Configuration", "Conf",
+                   isEmptyOk=False)
+
+    conf.addDict(paths)
+    conf.addDict(alarms)
+    conf.addDict(bigs)
+    conf.addDict(views)
+    conf.addDict(displays)
+    conf.addDict(macs)
     conf.addFld(ff.broadCP, empty.noZero)
     conf.addFld(ff.interface, empty.noEmpty)
     conf.addFld(ff.dissub, empty.ok)
 
     allJds[conf.jId] = conf
+    root = conf

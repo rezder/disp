@@ -7,10 +7,14 @@ from testdicts import jDicts as td
 
 def test_JsoValidationNoErr(fix_jso):
     errList: list[ErrPtr] = list()
-    ptrs = jsoWalk(fix_jso, td.allJds)
-    for ptr in ptrs:
-        errs = td.allJds[ptr.lastDict.jId].validate(fix_jso, ptr)
-        errList.extend(errs)
+    ptrs, errPtr = jsoWalk(fix_jso, td.allJds, td.root)
+    if errPtr is None:
+        for ptr in ptrs:
+            errs = td.allJds[ptr.lastDict.jId].validate(fix_jso, ptr)
+            errList.extend(errs)
+    else:
+        errList.append(errPtr)
+
     errTxt = ""
     errNo = len(errList)
     if errNo != 0:
@@ -30,10 +34,13 @@ def test_JsoValidationErr():
 
     errList: list[ErrPtr] = list()
     td.allJds
-    ptrs = jsoWalk(jso, td.allJds)
-    for ptr in ptrs:
-        errs = td.allJds[ptr.lastDict.jId].validate(jso, ptr)
-        errList.extend(errs)
+    ptrs, errPtr = jsoWalk(jso, td.allJds, td.root)
+    if errPtr is None:
+        for ptr in ptrs:
+            errs = td.allJds[ptr.lastDict.jId].validate(jso, ptr)
+            errList.extend(errs)
+    else:
+        errList.append(errPtr)
     errTxt = ""
     errNo = len(errList)
     if errNo != 0:

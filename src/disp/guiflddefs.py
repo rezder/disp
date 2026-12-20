@@ -3,7 +3,7 @@ import tkinter as tk
 from disp import empty
 from disp import guiflds as gf
 from disp.fld import Fld
-from disp.jsoflds import JsoPtr, JsoFld
+from disp.jsoflds import JsoDict, JsoFld
 
 
 class FldDef:
@@ -29,7 +29,7 @@ class FldDef:
                  empty: int = empty.ok,
                  isMan: bool = True,
                  isKey: bool = False,
-                 foreignTabPtr: JsoPtr = None
+                 foreignTab: JsoDict = None
                  ):
         if isinstance(fld, Fld):
             self.jsoFld: jsoFld = None
@@ -37,7 +37,7 @@ class FldDef:
             self.empty = empty
             self.isMan = isMan
             self.isKey = isKey
-            self.foreignTabPtr = foreignTabPtr
+            self.foreignTab = foreignTab
         else:
             jsoFld: JsoFld = fld
             self.jsoFld = jsoFld
@@ -45,7 +45,7 @@ class FldDef:
             self.empty = jsoFld.empty
             self.isMan = jsoFld.isMan
             self.isKey = jsoFld.isKey
-            self.foreignTabPtr = jsoFld.foreignTabPtr
+            self.foreignTab = jsoFld.foreignTab
 
         self.width = width
         self.tbWidth = tbWidth
@@ -77,7 +77,7 @@ class FldDef:
                      isJson=self.isJson,
                      isDisable=self.isDisable,
                      isKey=self.isKey,
-                     foreignTabPtr=self.foreignTabPtr)
+                     foreignTab=self.foreignTab)
 
         return res
 

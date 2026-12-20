@@ -43,13 +43,13 @@ class JsoTkTable():
                 ftype = guiflds.FldBool
             elif jsoFld.fld.isDom:
                 ftype = guiflds.FldOpt
-            elif jsoFld.foreignTabPtr is not None:
+            elif jsoFld.foreignTab is not None:
                 ftype = guiflds.FldOpt
                 self.foreignFlds.append(jsoFld)
 
             gf = FldDef(jsoFld, maxl, maxl, ftype)
             guiFlds.append(gf)
-        if self.jsoDict.keyFld.foreignTabPtr is None:
+        if self.jsoDict.keyFld.foreignTab is None:
             keygf = FldDef(self.jsoDict.keyFld,
                            maxKeyl, maxKeyl, guiflds.FldEntry)
         else:
@@ -74,7 +74,8 @@ class JsoTkTable():
         self.tkTab.show(self.jsoTable)  # Peels of object fields
 
         for f in self.foreignFlds:
-            foreignTab = f.foreignTabPtr.getRows(self.jso)
+            foreignTabPtr = JsoPtr([self.ptr.root, f.foreignTab])
+            foreignTab = foreignTabPtr.getRows(self.jso)
             fldsJson = {f.fld.jId: foreignTab}
             self.tkTab.setTabFldsJson(fldsJson)
 
@@ -95,10 +96,13 @@ class JsoTkTable():
         newTab = self.tkTab.get()
         self.ptr.setRows(self.jso, newTab)
         errList: list[ErrPtr] = list()
-        ptrs = jsoWalk(self.jso, self.jsoDicts)
-        for ptr in ptrs:
-            errs = self.jsoDicts[ptr.lastDict.jId].validate(self.jso, ptr)
-            errList.extend(errs)
+        ptrs, errPtr = jsoWalk(self.jso, self.jsoDicts, self.root)
+        if errPtr is None:
+            for ptr in ptrs:
+                errs = self.jsoDicts[ptr.lastDict.jId].validate(self.jso, ptr)
+                errList.extend(errs)
+        else:
+            errList.append(errPtr)
 
         errNo = len(errList)
         self.ptr.setRows(self.jso, self.jsoTable)
