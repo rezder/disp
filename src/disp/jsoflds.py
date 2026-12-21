@@ -183,10 +183,7 @@ class JsoDict:
     def validate(self, jsobj: dict, curPtr: JsoPtr) -> list[ErrPtr]:
         errPtrs: list[ErrPtr] = list()
         curObj = None
-        if self.isTab:
-            curObj = curPtr.getRow(jsobj)
-        else:
-            curObj = curPtr.getJsonObj(jsobj)
+        curObj = curPtr.getJsonObj(jsobj)
 
         errPtrs = self.validate_Flds(curObj, curPtr, errPtrs)
 
@@ -230,6 +227,7 @@ class JsoPtr:
             if jd.isTab:
                 no = no + 1
         self.noTabs = no
+        self.dim = self.noTabs - len(keys) + 1
         self.flds: list[Fld] = flds  # only flds can change
         if len(jsoDicts) != 0:
             self.lastDict = jsoDicts[-1]
@@ -276,8 +274,22 @@ class JsoPtr:
             res.append(jso[f.jId])
         return res
 
+    def setValues(self, jso: dict, values: list):
+        keyIx = 0
+        for jsoDict in self.jsoDicts:
+            jso = jso[jsoDict.jId]
+            if jsoDict.isTab:
+                jso = jso[self.keys[keyIx]]
+                keyIx = keyIx + 1
+        res = list()
+        fix = 0
+        #  TODO set up test
+        for f in self.flds:
+            jso[f.jId] = values[fix]
+        return res
+
     def getRow(self, jso: dict) -> dict:
-        if not self.lastDict.isTab or len(self.keys) != self.noTabs:
+        if not self.lastDict.isTab or self.dim != 1:
             raise Exception("No row pointer")
         keyIx = 0
         for jd in self.jsoDicts:
@@ -296,17 +308,18 @@ class JsoPtr:
             raise Exception("No table row or table pointer")
         keys = list(self.keys)
 
-        if len(keys) == self.noTabs:  # row pointer
+        if 1 == self.dim:  # row pointer
             keys = keys[:-1]  # change to table(rows)
         if len(keys) == self.noTabs - 1:
             keyIx = 0
+            #  TODO set up test
             for jd in self.jsoDicts:
                 jso = jso[jd.jId]
                 if jd.isTab and keyIx < len(keys):
                     jso = jso[self.keys[keyIx]]
                     keyIx = keyIx + 1
         else:
-            raise Exception("To many table dicts")
+            raise Exception(f"To many table dicts{self.__repr__()}")
 
         return jso
 
@@ -314,7 +327,7 @@ class JsoPtr:
         keys = list(self.keys)
         if not self.lastDict.isTab:
             raise Exception("No table row or table pointer")
-        if len(keys) != self.notabs - 1:
+        if self.dim != 2:
             raise Exception("No table row or table pointer")
         dept = len(self.jsoDicts)
         keyIx = 0
@@ -335,7 +348,10 @@ class JsoPtr:
                     jso[jd.jId] = jsoTab
 
     def getJsonObj(self, jso: dict) -> dict:
-        if self.lastDict.isTab:
+        """ Return dict of values from a dict or
+        a row.
+        """
+        if self.dim != 1:
             raise Exception("No object pointer: {}".format(self))
         keyIx = 0
         for jd in self.jsoDicts:
@@ -390,7 +406,10 @@ class JsoPtr:
         return True
 
     def __repr__(self) -> str:
-        return self.path()
+        jIds = list()
+        for d in self.jsoDicts:
+            jIds.append(d.jId)
+        return f"dicts:{jIds}, keys:{self.keys}, flds{self.flds}"
 
 
 class ErrPtr:

@@ -63,7 +63,8 @@ class JsoTkTable():
                              jsoSubDict.shortHeader,
                              dict
                              )
-                subgf = FldDef(subFld, 0, 0, guiflds.FldLabel, isVis=False)
+                subgf = FldDef(subFld, 0, 0,
+                               guiflds.FldLabel, isVis=False, defaultVal={})
                 guiFlds.append(subgf)
 
         guiFlds.insert(0, keygf)

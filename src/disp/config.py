@@ -130,6 +130,7 @@ class Config:
         }}
         return conf
 
+    @staticmethod
     def load(fileName) -> dict:
         if not os.path.isfile(fileName):
             path = os.path.dirname(fileName)
@@ -166,9 +167,8 @@ class Config:
         self.settFlds = [ff.broadCP, ff.interface, ff.dissub]
 
     def rollBack(self):
-        self.conff = self.oldConff
+        self.conff = copy.deepcopy(self.oldConff)
         self.conf = self.conff[jd.conf.jId]
-        self.oldConff = copy.deepcopy(self.conff)
     #  ##### Displays #################
 
     def dispIs(self, id) -> bool:
@@ -307,15 +307,14 @@ class Config:
 
     def validate(self) -> tuple[str, list[ErrPtr]]:
         errList: list[ErrPtr] = list()
-        if len(errList) == 0:
-            ptrs, errPtr = jsoWalk(self.conff, self.jsoDicts, self.jsoDictsRoot)
-            if errPtr is None:
-                for ptr in ptrs:
-                    jsoDict = self.jsoDicts[ptr.lastDict.jId]
-                    errs = jsoDict.validate(self.conff, ptr)
-                    errList.extend(errs)
-            else:
-                errList.append(errPtr)
+        ptrs, errPtr = jsoWalk(self.conff, self.jsoDicts, self.jsoDictsRoot)
+        if errPtr is None:
+            for ptr in ptrs:
+                jsoDict = self.jsoDicts[ptr.lastDict.jId]
+                errs = jsoDict.validate(self.conff, ptr)
+                errList.extend(errs)
+        else:
+            errList.append(errPtr)
 
         errTxt = ""
         errNo = len(errList)

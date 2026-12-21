@@ -331,6 +331,8 @@ class Paths:
         self.pathGui.show(path, self.pathsJsoOld[path])
 
     def saveAlarms(self):
+        """ Only make changes to alarms
+        """
         isOk = True
         isOk = isOk and self.alarmsTab.validate()
         if isOk:
@@ -351,6 +353,7 @@ class Paths:
         self.alarmsTab.show(self.alarmsJsonOld)
 
     def saveBigs(self):
+        """Only make changes to bigs"""
         isOk = True
         isOk = isOk and self.bigsTab.validate()
         if isOk:
@@ -373,8 +376,8 @@ class Paths:
     def updatePath(self, isDel=False):
         if self.pathGui.validateFlds():
             pathId, pathJso = self.pathGui.get()
-            newPaths = self.pathsTab.get()[0]
-            isClear = False
+            newPaths = self.pathsTab.get()[0]  # believe rename is not possible
+            isClear = False  # only delete new and modify
             if pathId in self.pathsJsoOld.keys():
                 txt = "Modifying path: {}"
                 if isDel:
@@ -396,6 +399,7 @@ class Paths:
             else:
                 alarmsJso = self.alarmsJsonOld
                 bigsJso = self.bigsJsonOld
+                # Only change paths
                 errTxt, errPtrs = self.savePathsFn(newPaths,
                                                    alarmsJso,
                                                    bigsJso)

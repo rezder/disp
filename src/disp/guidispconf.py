@@ -49,7 +49,8 @@ class viewsgf:
                   10,
                   4,
                   tkf.FldLabel,
-                  isVis=False
+                  isVis=False,
+                  defaultVal={}
                   )
 
 
@@ -318,6 +319,9 @@ class Disp:
         if isOk:
             tab = self.dispTab.get()[0]
             disps, macs = jsoOuterJsonSplit(tab, self.macsDefaults)
+            # TODO i believe key change is possible
+            # but will never succed as disp is not changed
+            # change when row is put back with new key
             views = self.viewTab.get()[0]
             errTxt, errPtrs = self.confSaveFn(disps, macs, views)
             if len(errPtrs) != 0:
