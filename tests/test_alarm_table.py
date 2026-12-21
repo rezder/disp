@@ -2,44 +2,8 @@ import tkinter as tk
 
 from disp import guijsontable as gt
 from disp.flds import flds as ff
-from disp.jdicts import jDicts as jd
-from disp.guiflddefs import FldDef
 from disp.config import Config
-from disp import guiflds
-from disp import empty
-
-
-class gf:
-    pathId = FldDef(jd.alarms.getJsoFld(ff.pathId),
-                    44, 44, guiflds.FldLabel,
-                    isKey=True,
-                    isVis=False
-                    )
-
-    label = FldDef(ff.label,
-                   4, 4, guiflds.FldLabel,
-                   linkDef=guiflds.GuiFldLink(ff.label, ff.pathId, False),
-                   )
-
-    min = FldDef(jd.alarms.getJsoFld(ff.min),
-                 10, 4, guiflds.FldLabel,
-                 empty=empty.noNaN,
-                 isMan=False
-                 )
-    val = FldDef(ff.val,
-                 10, 4, guiflds.FldLabel,
-                 empty=empty.noNaN,
-                 isJson=False
-                 )
-    max = FldDef(jd.alarms.getJsoFld(ff.max),
-                 10, 4, guiflds.FldLabel,
-                 empty=empty.noNaN,
-                 isMan=False)
-
-    dis = FldDef(ff.disable,
-                 1, 1, guiflds.FldBool,
-                 defaultVal=False,
-                 isJson=False)
+from disp.guialarms import alarmssgf
 
 
 class AlarmTable:
@@ -58,12 +22,13 @@ class AlarmTable:
         self.tabFrame.pack()
         self.cbLast = False
 
-        tabFlds = [gf.pathId, gf.label, gf.min,
-                   gf.val, gf.max, gf.dis]
+        tabFlds = [alarmssgf.pathId, alarmssgf.label, alarmssgf.min,
+                   alarmssgf.val, alarmssgf.dpUnit, alarmssgf.max,
+                   alarmssgf.dis]
 
         self.tabTable = gt.Table(self.window,
                                  self.tabFrame,
-                                 gf.pathId,
+                                 alarmssgf.pathId,
                                  tabFlds,
                                  postChgCb=self.cb)
         self.tabTable.mainFrame.pack()
@@ -103,4 +68,3 @@ def test_alarm_table(tk_root, request):
         dp.start()
     else:
         dp.stop()
-

@@ -3,10 +3,108 @@ from tkinter import messagebox
 
 from disp import guiflds as gf
 from disp.guijsontable import Table
-from disp.flds import paths as pathFlds
 from disp.guiflddefs import FldDef
 from disp.guimenu import addWinMenuItem
 from disp.fld import Fld
+from disp.flds import flds as ff
+from disp.jdicts import jDicts as jd
+from disp import units
+
+
+class pathsgf:
+
+    pathId = FldDef(jd.paths.getJsoFld(ff.pathId),
+                    45,
+                    45,
+                    gf.FldEntry
+                  )
+    minPer = FldDef(jd.paths.getJsoFld(ff.minPer),
+                    10,
+                    5,
+                    gf.FldEntry,
+                    defaultVal=1000)
+    dec = FldDef(jd.paths.getJsoFld(ff.dec),
+                 10,
+                 3,
+                 gf.FldEntry
+                 )
+    label = FldDef(jd.paths.getJsoFld(ff.label),
+                   10,
+                   4,
+                   gf.FldEntry
+                   )
+    skUnit = FldDef(jd.paths.getJsoFld(ff.skUnit),
+                    4,
+                    4,
+                    gf.FldOpt,
+                    defaultVal=units.m
+                    )
+    dpUnit = FldDef(jd.paths.getJsoFld(ff.dpUnit),
+                    4,
+                    4,
+                    gf.FldOpt,
+                    defaultVal=units.m
+                    )
+    bufSize = FldDef(jd.paths.getJsoFld(ff.bufSize),
+                     10,
+                     3,
+                     gf.FldEntry,
+                     defaultVal=0
+                     )
+    bufFreq = FldDef(jd.paths.getJsoFld(ff.bufFreq),
+                     10,
+                     3,
+                     gf.FldEntry,
+                     defaultVal=0
+                     )
+
+
+class bigsgf:
+
+    pathId = FldDef(jd.bigs.getJsoFld(ff.pathId),
+                    45,
+                    45,
+                    gf.FldEntry,
+                    defaultVal="navigation.courseRhumbline.nextPoint.distance"
+                    )
+
+    limit = FldDef(jd.bigs.getJsoFld(ff.limit),
+                   10,
+                   4,
+                   gf.FldEntry
+                   )
+    dpUnit = FldDef(jd.bigs.getJsoFld(ff.dpUnit),
+                    4,
+                    4,
+                    gf.FldOpt,
+                    defaultVal=units.m
+                    )
+    dec = FldDef(jd.bigs.getJsoFld(ff.dec),
+                 10,
+                 3,
+                 gf.FldEntry
+                 )
+
+
+class alarmsgf:
+
+    pathId = FldDef(jd.alarms.getJsoFld(ff.pathId),
+                    45,
+                    45,
+                    gf.FldEntry,
+                    defaultVal="navigation.courseRhumbline.nextPoint.distance"
+                    )
+
+    min = FldDef(jd.alarms.getJsoFld(ff.min),
+                 10,
+                 4,
+                 gf.FldEntry
+                 )
+    max = FldDef(jd.alarms.getJsoFld(ff.max),
+                 10,
+                 4,
+                 gf.FldEntry
+                 )
 
 
 class Path:
@@ -21,48 +119,48 @@ class Path:
         self.flds: dict[str, gf.GuiFld] = dict()
         self.fldDefs: list[FldDef] = list()
 
-        pathFld = pathFlds.path.createFld(self.mainFrame)
-        pathFld.mainFrame.grid(row=0, column=0, columnspan=2, sticky="w")
-        self.flds[pathFld.id] = pathFld
-        self.fldDefs.append(pathFlds.path)
+        pathTkFld = pathsgf.pathId.createFld(self.mainFrame)
+        pathTkFld.mainFrame.grid(row=0, column=0, columnspan=2, sticky="w")
+        self.flds[pathTkFld.id] = pathTkFld
+        self.fldDefs.append(pathsgf.pathId)
 
-        minPerFld = pathFlds.minPer.createFld(self.mainFrame)
-        minPerFld.mainFrame.grid(row=1, column=0, sticky="ew", padx=(0, 5))
-        self.flds[minPerFld.id] = minPerFld
-        self.fldDefs.append(pathFlds.minPer)
+        minPerTkFld = pathsgf.minPer.createFld(self.mainFrame)
+        minPerTkFld.mainFrame.grid(row=1, column=0, sticky="ew", padx=(0, 5))
+        self.flds[minPerTkFld.id] = minPerTkFld
+        self.fldDefs.append(pathsgf.minPer)
 
-        decFld = pathFlds.dec.createFld(self.mainFrame)
-        decFld.mainFrame.grid(row=2, column=0, sticky="ew", padx=(0, 5))
-        self.flds[decFld.id] = decFld
-        self.fldDefs.append(pathFlds.dec)
+        decTkFld = pathsgf.dec.createFld(self.mainFrame)
+        decTkFld.mainFrame.grid(row=2, column=0, sticky="ew", padx=(0, 5))
+        self.flds[decTkFld.id] = decTkFld
+        self.fldDefs.append(pathsgf.dec)
 
-        labelFld = pathFlds.label.createFld(self.mainFrame)
-        labelFld.mainFrame.grid(row=2, column=1, sticky="ew")
-        self.flds[labelFld.id] = labelFld
+        labelTkFld = pathsgf.label.createFld(self.mainFrame)
+        labelTkFld.mainFrame.grid(row=2, column=1, sticky="ew")
+        self.flds[labelTkFld.id] = labelTkFld
         #  label adde later to ksep order
 
-        unitFld = pathFlds.skUnit.createFld(self.mainFrame)
-        unitFld.mainFrame.grid(row=3, column=0, sticky="ew", padx=(0, 5))
-        self.flds[unitFld.id] = unitFld
-        self.fldDefs.append(pathFlds.skUnit)
+        unitTkFld = pathsgf.skUnit.createFld(self.mainFrame)
+        unitTkFld.mainFrame.grid(row=3, column=0, sticky="ew", padx=(0, 5))
+        self.flds[unitTkFld.id] = unitTkFld
+        self.fldDefs.append(pathsgf.skUnit)
 
-        dpUnitFld = pathFlds.dpUnit.createFld(self.mainFrame)
-        dpUnitFld.mainFrame.grid(row=3, column=1, sticky="ew")
-        self.flds[dpUnitFld.id] = dpUnitFld
-        self.fldDefs.append(pathFlds.dpUnit)
+        dpUnitTkFld = pathsgf.dpUnit.createFld(self.mainFrame)
+        dpUnitTkFld.mainFrame.grid(row=3, column=1, sticky="ew")
+        self.flds[dpUnitTkFld.id] = dpUnitTkFld
+        self.fldDefs.append(pathsgf.dpUnit)
 
         # Adding label
-        self.fldDefs.append(pathFlds.label)
+        self.fldDefs.append(pathsgf.label)
 
-        buffSizeFld = pathFlds.bufSize.createFld(self.mainFrame)
-        buffSizeFld.mainFrame.grid(row=4, column=0, sticky="ew", padx=(0, 5))
-        self.flds[buffSizeFld.id] = buffSizeFld
-        self.fldDefs.append(pathFlds.bufSize)
+        buffSizeTkFld = pathsgf.bufSize.createFld(self.mainFrame)
+        buffSizeTkFld.mainFrame.grid(row=4, column=0, sticky="ew", padx=(0, 5))
+        self.flds[buffSizeTkFld.id] = buffSizeTkFld
+        self.fldDefs.append(pathsgf.bufSize)
 
-        buffFreqFld = pathFlds.bufFreq.createFld(self.mainFrame)
-        buffFreqFld.mainFrame.grid(row=4, column=1, sticky="ew")
-        self.flds[buffFreqFld.id] = buffFreqFld
-        self.fldDefs.append(pathFlds.bufFreq)
+        buffFreqTkFld = pathsgf.bufFreq.createFld(self.mainFrame)
+        buffFreqTkFld.mainFrame.grid(row=4, column=1, sticky="ew")
+        self.flds[buffFreqTkFld.id] = buffFreqTkFld
+        self.fldDefs.append(pathsgf.bufFreq)
 
     def show(self, path: str, pathJson: dict):
         self.clear()
@@ -183,11 +281,11 @@ class Paths:
         alarmsFrame, alarmsWin = addWinMenuItem(win,
                                                 menuBar,
                                                 "Alarms")
-        alarmsFlds = [pathFlds.pathJs, pathFlds.min, pathFlds.max]
+        alarmsFlds = [alarmsgf.pathId, alarmsgf.min, alarmsgf.max]
         alarmsTableGui = Table(
             alarmsWin,
             alarmsFrame,
-            pathFlds.pathJs,
+            alarmsgf.pathId,
             alarmsFlds,
             saveFn=self.saveAlarms,
             reloadFn=self.reloadAlarms
@@ -196,13 +294,13 @@ class Paths:
         bigsFrame, bigsWin = addWinMenuItem(win,
                                             menuBar,
                                             "Bigs")
-        bigsFlds = [pathFlds.pathJs, pathFlds.limit,
-                    pathFlds.dpUnit, pathFlds.dec]
+        bigsFlds = [bigsgf.pathId, bigsgf.limit,
+                    bigsgf.dpUnit, bigsgf.dec]
 
         bigsTableGui = Table(
             bigsWin,
             bigsFrame,
-            pathFlds.pathJs,
+            bigsgf.pathId,
             bigsFlds,
             saveFn=self.saveBigs,
             reloadFn=self.reloadBigs)
@@ -220,10 +318,12 @@ class Paths:
         self.alarmsJsonOld = alarmsJso
         self.bigsJsonOld = bigsJso
         self.pathsTab.show(pathsJso)
-        jId = pathFlds.pathJs.fld.jId
+        jId = alarmsgf.pathId.fld.jId
         fldsJson = {jId: pathsJso}
         self.alarmsTab.setTabFldsJson(fldsJson)
         self.alarmsTab.show(alarmsJso)
+        jId = bigsgf.pathId.fld.jId
+        fldsJson = {jId: pathsJso}
         self.bigsTab.setTabFldsJson(fldsJson)
         self.bigsTab.show(bigsJso)
 

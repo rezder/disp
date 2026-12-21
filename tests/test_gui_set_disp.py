@@ -3,7 +3,7 @@ import tkinter as tk
 from disp.guisettings import Sett
 from disp.guidispconf import Disp
 from disp.jsoflds import ErrPtr
-from disp.flds import settings as dd
+from disp.guisettings import confgf
 from disp.config import Config
 
 
@@ -21,12 +21,12 @@ class Gui:
         self.dispFrame.pack()
         self.settGui = Sett(self.window, self.setFram, self.saveFn)
         self.settGui.mainFrame.pack()
-        self.data1 = {dd.broadCP.fld.jId: 9090,
-                      dd.iface.fld.jId: "wpsidsfhg",
-                      dd.disSub.fld.jId: True}
-        self.data2 = {dd.broadCP.fld.jId: 90,
-                      dd.iface.fld.jId: "wps",
-                      dd.disSub.fld.jId: False}
+        self.data1 = {confgf.broadCP.fld.jId: 9090,
+                      confgf.interface.fld.jId: "wpsidsfhg",
+                      confgf.dissub.fld.jId: True}
+        self.data2 = {confgf.broadCP.fld.jId: 90,
+                      confgf.interface.fld.jId: "wps",
+                      confgf.dissub.fld.jId: False}
         self.settGui.show(self.data1)
         self.dispGui = Disp(self.window, self.dispFrame,
                             self.logger,

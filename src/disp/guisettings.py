@@ -2,7 +2,27 @@ import tkinter as tk
 from tkinter import messagebox
 
 from disp import guiflds as gf
-from disp.flds import settings as dd
+from disp.flds import flds as ff
+from disp.jdicts import jDicts as jd
+from disp.guiflddefs import FldDef
+
+
+class confgf:
+    interface = FldDef(jd.conf.getJsoFld(ff.interface),
+                       10,
+                       4,
+                       gf.FldEntry,
+                       )
+    broadCP = FldDef(jd.conf.getJsoFld(ff.broadCP),
+                     10,
+                     4,
+                     gf.FldEntry,
+                     )
+    dissub = FldDef(jd.conf.getJsoFld(ff.dissub),
+                    10,
+                    4,
+                    gf.FldEntry,
+                    )
 
 
 class Sett:
@@ -33,10 +53,12 @@ class Sett:
         self.reloadButt.pack(side=tk.LEFT)
 
         self.guiflds: dict[str, gf.GuiFld] = dict()
-
-        self.guiflds[dd.iface.fld.jId] = dd.iface.createFld(self.fldsFrame)
-        self.guiflds[dd.broadCP.fld.jId] = dd.broadCP.createFld(self.fldsFrame)
-        self.guiflds[dd.disSub.fld.jId] = dd.disSub.createFld(self.fldsFrame)
+        jId = confgf.interface.fld.jId
+        self.guiflds[jId] = confgf.interface.createFld(self.fldsFrame)
+        jId = confgf.broadCP.fld.jId
+        self.guiflds[jId] = confgf.broadCP.createFld(self.fldsFrame)
+        jId = confgf.dissub.fld.jId
+        self.guiflds[jId] = confgf.dissub.createFld(self.fldsFrame)
         for fld in self.guiflds.values():
             fld.mainFrame.pack(anchor=tk.W, fill="x")
 

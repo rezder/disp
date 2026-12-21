@@ -1,14 +1,91 @@
 import tkinter as tk
 from tkinter import messagebox
 
-from disp import guiflds as gf
+from disp import guiflds as tkf
 from disp.jdicts import jDicts as jd
 from disp.guijsontable import Table
-from disp.flds import disp as df
 from disp.jso import jsoOuterJoin, jsoOuterJsonSplit
 from disp.gui import BORDER_COLOR, BORDER_WIDTH
 from disp import guimenu
 from disp import guiserial
+
+from disp.guiflddefs import FldDef
+from disp.flds import flds as ff
+from disp.fld import Fld
+
+
+class dispsgf:
+    dispId = FldDef(jd.displays.getJsoFld(ff.dispId),
+                    10,
+                    10,
+                    tkf.FldLabel
+                    )
+    view = FldDef(jd.displays.getJsoFld(ff.view),
+                  10,
+                  10,
+                  tkf.FldOpt,
+                  defaultVal="None")
+
+
+class viewsgf:
+
+    viewId = FldDef(jd.views.getJsoFld(ff.viewId),
+                    10,
+                    10,
+                    tkf.FldLabel
+                    )
+    curViewId = FldDef(ff.viewId,
+                       10,
+                       10,
+                       tkf.FldEntry
+                       )
+    subFld = Fld(jd.poss.jId,
+                 jd.poss.header,
+                 jd.poss.shortHeader,
+                 dict
+                 )
+
+    poss = FldDef(subFld,
+                  10,
+                  4,
+                  tkf.FldLabel,
+                  isVis=False
+                  )
+
+
+class macsgf:
+
+    dispId = FldDef(jd.macs.getJsoFld(ff.dispId),
+                    10,
+                    10,
+                    tkf.FldLabel,
+                    foreignTab=jd.displays
+                    )
+
+    addr = FldDef(jd.macs.getJsoFld(ff.addr),
+                  15,
+                  15,
+                  tkf.FldLabel)
+
+    dis = FldDef(jd.macs.getJsoFld(ff.disable),
+                 10,
+                 4,
+                 tkf.FldBool,
+                 defaultVal=False)
+
+
+class possgf:
+    pathId = FldDef(jd.poss.getJsoFld(ff.pathId),
+                    44,
+                    44,
+                    tkf.FldOpt,
+                    defaultVal="environment.depth.belowTransducer"
+                    )
+    pos = FldDef(jd.poss.getJsoFld(ff.pos),
+                 10,
+                 4,
+                 tkf.FldEntry,
+                 )
 
 
 class Disp:
@@ -30,8 +107,8 @@ class Disp:
         self.oldViews = None
         self.paths = None
         self.subPort = subPort
-        self.macsDefaults = {df.addr.fld.jId: "",
-                             df.dis.fld.jId: False}
+        self.macsDefaults = {macsgf.addr.fld.jId: "",
+                             macsgf.dis.fld.jId: False}
         self.mainFrame = tk.Frame(self.parent)
         topFrame = tk.Frame(self.mainFrame,
                             highlightthickness=BORDER_WIDTH,
@@ -41,10 +118,10 @@ class Disp:
         title.pack()
         tabsFrame = tk.Frame(topFrame)
         tabsFrame.pack(expand=True, fill="x")
-        viewsFlds = [df.viewId, df.poss]
+        viewsFlds = [viewsgf.viewId, viewsgf.poss]
         self.viewTab = Table(self.parentWin,
                              tabsFrame,
-                             df.viewId,
+                             viewsgf.viewId,
                              viewsFlds,
                              isPopUp=False)
         self.viewTab.bindAllVisFields("<ButtonRelease-1>", self.viewClick)
@@ -57,13 +134,11 @@ class Disp:
                        expand=True,
                        fill="x",
                        padx=(10, 10))
-        curViewId = df.viewId.cp()
-        curViewId.fldClass = gf.FldEntry
         self.curViewKey = None
-        self.curViewIdGf = curViewId.createFld(possFrame, noCap=True)
+        self.curViewIdGf = viewsgf.curViewId.createFld(possFrame, noCap=True)
         self.curViewIdGf.mainFrame.pack()
-        possFlds = [df.pathJs, df.pos]
-        self.possTab = Table(self.parentWin, possFrame, df.pos, possFlds)
+        possFlds = [possgf.pathId, possgf.pos]
+        self.possTab = Table(self.parentWin, possFrame, possgf.pos, possFlds)
         self.possTab.mainFrame.pack()
         butFrame = tk.Frame(tabsFrame)
         butFrame.pack(side=tk.LEFT, anchor=tk.N)
@@ -95,19 +170,20 @@ class Disp:
         bottomFrame.pack()
         title = tk.Label(bottomFrame, text=jd.displays.header)
         title.pack()
-        dispFldDefs = [df.dispId, df.view, df.addr, df.dis]
+        dispFldDefs = [dispsgf.dispId, dispsgf.view,
+                       macsgf.addr, macsgf.dis]
 
         self.dispTab = Table(self.parentWin,
                              bottomFrame,
-                             df.dispId,
+                             dispsgf.dispId,
                              dispFldDefs)
         self.dispTab.popUpMenuDisableItem("New Row")
         self.dispTab.popUpMenuDisableItem("Copy Row")
         self.dispTab.popUpMenuDisableItem("Paste Row")
 
         self.dispTab.mainFrame.pack()
-
-        self.udpFram, self.udpWin, self.bleFrame, self.bleWin = createMenu(self.parentWin)
+        menus = createMenu(self.parentWin)
+        self.udpFram, self.udpWin, self.bleFrame, self.bleWin = menus
         self.bleGui = guiserial.Ble(self.bleWin,
                                     self.bleFrame,
                                     self.bleDispUpd,
@@ -129,33 +205,33 @@ class Disp:
     def udpDispUpd(self, newId: str):
         isNew = True
         for key in self.dispTab.getAllKeys():
-            id = self.dispTab.getFldVal(df.dispId.fld, key)
+            id = self.dispTab.getFldVal(dispsgf.dispId.fld, key)
             if id == newId:
                 isNew = False
                 break
         if isNew:
             key = self.dispTab.addNewRowWithKey()
-            self.dispTab.setFldVal(df.dispId.fld, key, newId)
+            self.dispTab.setFldVal(dispsgf.dispId.fld, key, newId)
 
     def bleDispUpd(self, newId: str, newAddr: str):
         idKey = None
         addrKey = None
         for key in self.dispTab.getAllKeys():
-            id = self.dispTab.getFldVal(df.dispId.fld, key)
-            addr = self.dispTab.getFldVal(df.addr.fld, key)
+            id = self.dispTab.getFldVal(dispsgf.dispId.fld, key)
+            addr = self.dispTab.getFldVal(macsgf.addr.fld, key)
             if id == newId:
                 idKey = key
             if addr == newAddr:
                 addrKey = key
         if idKey is None and addrKey is None:
             key = self.dispTab.addNewRowWithKey()
-            self.dispTab.setFldVal(df.dispId.fld, key, newId)
-            self.dispTab.setFldVal(df.addr.fld, key, newAddr)
+            self.dispTab.setFldVal(dispsgf.dispId.fld, key, newId)
+            self.dispTab.setFldVal(macsgf.addr.fld, key, newAddr)
         else:
             if idKey is not None and addrKey is None:
-                self.dispTab.setFldVal(df.addr.fld, idKey, newAddr)
+                self.dispTab.setFldVal(macsgf.addr.fld, idKey, newAddr)
             elif addrKey is not None and idKey is None:
-                self.dispTab.setFldVal(df.dispId.fld, addrKey, newId)
+                self.dispTab.setFldVal(dispsgf.dispId.fld, addrKey, newId)
             elif addrKey != idKey:
                 errTxt = "Display id allready exist with different mac address"
                 self.handleErrMsg(self.bleWin, errTxt)
@@ -177,7 +253,7 @@ class Disp:
         self.curViewKey = None
         self.curViewIdGf.clear()
         self.possTab.removeRows()
-        jId = df.pathJs.fld.jId
+        jId = possgf.pathId.fld.jId
         fldsJson = {jId: self.paths}
         self.possTab.setTabFldsJson(fldsJson)
         if curViewKey not in views.keys():
@@ -186,7 +262,7 @@ class Disp:
             else:
                 curViewKey = None
         self.switchView(curViewKey)
-        jId = df.view.fld.jId
+        jId = dispsgf.view.fld.jId
         fldsJson = {jId: views}
         self.dispTab.setTabFldsJson(fldsJson)
         if len(disps) != 0:
@@ -198,11 +274,11 @@ class Disp:
     def switchView(self, newKey, isForce=False):
         if newKey != self.curViewKey or isForce:
             if self.curViewKey is not None:
-                self.viewTab.setFldVal(df.viewId.fld,
+                self.viewTab.setFldVal(viewsgf.viewId.fld,
                                        self.curViewKey,
                                        self.curViewIdGf.get())
                 poss, _, _, _ = self.possTab.get()
-                self.viewTab.setFldVal(df.poss.fld,
+                self.viewTab.setFldVal(viewsgf.poss.fld,
                                        self.curViewKey,
                                        poss)
             self.curViewKey = newKey
@@ -210,8 +286,8 @@ class Disp:
                 self.curViewIdGf.clear()
                 self.possTab.removeRows()
             else:
-                newViewId = self.viewTab.getFldVal(df.viewId.fld, newKey)
-                newPoss = self.viewTab.getFldVal(df.poss.fld, newKey)
+                newViewId = self.viewTab.getFldVal(viewsgf.viewId.fld, newKey)
+                newPoss = self.viewTab.getFldVal(viewsgf.poss.fld, newKey)
                 self.curViewIdGf.show(newViewId)
                 self.possTab.show(newPoss)
 
@@ -222,7 +298,7 @@ class Disp:
                  paths: dict,
                  alarms: dict,
                  bigs: dict):
-        jId = df.pathJs.fld.jId
+        jId = possgf.pathId.fld.jId
         fldsJson = {jId: self.paths}
         self.possTab.setTabFldsJson(fldsJson)
 

@@ -52,7 +52,6 @@ def valAlarms(alarm, ptr, alarms) -> list[ErrPtr]:
 
 class jDicts:
     allJds: dict[str, JsoDict] = dict()
-    
 
     paths = JsoDict("paths", "Paths", "Paths",
                     isEmptyOk=False,
