@@ -3,7 +3,7 @@ from tkinter import messagebox
 
 from disp import guiflds as gf
 from disp.flds import flds as ff
-from disp.jdicts import jDicts as jd
+from disp.fldsdicts import jDicts as jd
 from disp.guiflddefs import FldDef
 
 

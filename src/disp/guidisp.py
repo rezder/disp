@@ -2,7 +2,7 @@ import tkinter as tk
 
 from disp.gui import BORDER_COLOR, BORDER_WIDTH
 from disp.flds import flds as ff
-from disp.jdicts import jDicts as jd
+from disp.fldsdicts import jDicts as jd
 from disp.config import Config
 
 

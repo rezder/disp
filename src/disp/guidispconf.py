@@ -2,7 +2,7 @@ import tkinter as tk
 from tkinter import messagebox
 
 from disp import guiflds as tkf
-from disp.jdicts import jDicts as jd
+from disp.fldsdicts import jDicts as jd
 from disp.guijsontable import Table
 from disp.jso import jsoOuterJoin, jsoOuterJsonSplit
 from disp.gui import BORDER_COLOR, BORDER_WIDTH

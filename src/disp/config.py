@@ -4,7 +4,7 @@ import netifaces
 import copy
 
 from disp.flds import flds as ff
-from disp.jdicts import jDicts as jd
+from disp.fldsdicts import jDicts as jd
 from disp.jsoflds import ErrPtr
 from disp.jso import jsoWalk
 

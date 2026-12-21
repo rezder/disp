@@ -1,7 +1,7 @@
 import json
 
 from disp.jsoflds import ErrPtr
-from disp.jdicts import jDicts as jd
+from disp.fldsdicts import jDicts as jd
 from disp.jso import jsoWalk
 
 

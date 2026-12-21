@@ -7,7 +7,7 @@ from disp.guiflddefs import FldDef
 from disp.guimenu import addWinMenuItem
 from disp.fld import Fld
 from disp.flds import flds as ff
-from disp.jdicts import jDicts as jd
+from disp.fldsdicts import jDicts as jd
 from disp import units
 
 

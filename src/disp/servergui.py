@@ -11,7 +11,7 @@ from disp import guipaths
 from disp import guidispconf
 from disp.guisettings import Sett
 from disp.server import DispServer
-from disp.jdicts import jDicts as jd
+from disp.fldsdicts import jDicts as jd
 
 
 class GuiDispServer:

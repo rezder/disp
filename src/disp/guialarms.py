@@ -5,7 +5,7 @@ from disp.config import Config
 from disp.gui import BORDER_COLOR, BORDER_WIDTH
 from disp.fld import Fld
 from disp.status import AlarmMsg
-from disp.jdicts import jDicts as jd
+from disp.fldsdicts import jDicts as jd
 
 from disp.guiflddefs import FldDef
 from disp.flds import flds as ff
