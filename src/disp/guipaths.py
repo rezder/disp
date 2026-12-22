@@ -64,7 +64,7 @@ class bigsgf:
     pathId = FldDef(jd.bigs.getJsoFld(ff.pathId),
                     45,
                     45,
-                    gf.FldEntry,
+                    gf.FldOpt,
                     defaultVal="navigation.courseRhumbline.nextPoint.distance"
                     )
 
@@ -91,7 +91,7 @@ class alarmsgf:
     pathId = FldDef(jd.alarms.getJsoFld(ff.pathId),
                     45,
                     45,
-                    gf.FldEntry,
+                    gf.FldOpt,
                     defaultVal="navigation.courseRhumbline.nextPoint.distance"
                     )
 

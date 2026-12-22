@@ -165,9 +165,9 @@ class GuiFld:
     def clear(self):
         if self.filter is not None:
             if self.default in self.filter:
-                self.show(self.default)
+                self.show(self.default)  #  this same as default str
             else:
-                self.show(self.filter[0])
+                self.show(self.filter[0]) #  TODO is a problem should use "" as default string no translation
         else:
             self.fldVar.set(self.defaultStr)
         self.mainFrame.config(highlightthickness=0)
@@ -401,7 +401,7 @@ class FldOpt(GuiFld):
                  isJson=True,
                  linkDef=None,
                  isKey=False):
-        if options is None:
+        if options is None:  # this filter dynamic options
             options = [""]
             if default is not None:
                 options = [default]
@@ -417,6 +417,8 @@ class FldOpt(GuiFld):
                          default, isJson, linkDef, isKey)
 
         self.options: list[str] = list()
+        if self.default is None:
+            self.options.append("")
         for i in options:
             self.options.append(self.toStr(i))
 
@@ -465,6 +467,8 @@ class FldOpt(GuiFld):
     def replaceOpts(self, opts: list):
         strOpts = list()
         menu = self.fldOpt['menu']
+        if self.default is None:
+            strOpts.append("")
         for opt in opts:
             so = self.toStr(opt)
             strOpts.append(so)
@@ -542,7 +546,7 @@ class JsonFilter:
             if v != self.guiFld.get():
                 self.guiFld.show(v)
         elif len(removes) == no:
-            self.guiFld.show(None)
+            self.guiFld.clear()
             removes.clear()
         if removes != self.negfilter:
             self.negfilter = removes
@@ -551,7 +555,7 @@ class JsonFilter:
             curVal = self.guiFld.get()
             if curVal is not None:
                 if curVal not in options:
-                    self.guiFld.show(None)
+                    self.guiFld.clear()
 
     def slaveCb(self, var, index, mode):
         if not self.isCbIgnore:
@@ -579,22 +583,17 @@ class JsonFilter:
         return res
 
     def creaSortedOptions(self) -> list:
-        sortList = None
+        sortList = list()
         if self.isMaster:
             temp = list(sorted(self.items.keys()))
             for v in self.negfilter:
                 temp.remove(v)
-            sortList = [""]
             sortList.extend(temp)
         else:
             s = set()
             for r in self.items.values():
                 s.add(r[self.dpFld.jId])
             ll = list(sorted(s))
-            # TODO if mandatory and None is not alowed
-            # but it is the first value selected when
-            # cleared. Should None be allowed
-            sortList = [None]
             sortList.extend(ll)
         return sortList
 
