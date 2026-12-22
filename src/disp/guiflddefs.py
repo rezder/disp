@@ -29,7 +29,8 @@ class FldDef:
                  empty: int = empty.ok,
                  isMan: bool = True,
                  isKey: bool = False,
-                 foreignTab: JsoDict = None
+                 foreignTab: JsoDict = None,
+                 options: list | None = None
                  ):
         if isinstance(fld, Fld):
             self.jsoFld: jsoFld = None
@@ -56,6 +57,7 @@ class FldDef:
         self.isJson = isJson
         self.isDisable = isDisable
         self.linkDef = linkDef
+        self.options = options
 
     def __eq__(self, o):
         res = o is self
@@ -77,7 +79,8 @@ class FldDef:
                      isJson=self.isJson,
                      isDisable=self.isDisable,
                      isKey=self.isKey,
-                     foreignTab=self.foreignTab)
+                     foreignTab=self.foreignTab,
+                     options=self.options)
 
         return res
 
@@ -117,10 +120,14 @@ class FldDef:
                                  linkDef=self.linkDef,
                                  isKey=self.isKey)
         elif self.fldClass == gf.FldOpt:
+            options = self.fld.options
+            if self.options is not None:
+                options = self.options
+
             guiFld = gf.FldOpt(parent,
                                self.fld,
                                width,
-                               self.fld.options,
+                               options,
                                self.defaultVal,
                                noCap=noCap,
                                isJson=self.isJson,

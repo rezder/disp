@@ -163,11 +163,11 @@ class GuiFld:
         return data
 
     def clear(self):
-        if self.filter is not None:
+        if self.filter is not None and self.default is not None:
             if self.default in self.filter:
-                self.show(self.default)  #  this same as default str
+                self.show(self.default)
             else:
-                self.show(self.filter[0]) #  TODO is a problem should use "" as default string no translation
+                self.show(self.filter[0])
         else:
             self.fldVar.set(self.defaultStr)
         self.mainFrame.config(highlightthickness=0)
@@ -401,30 +401,27 @@ class FldOpt(GuiFld):
                  isJson=True,
                  linkDef=None,
                  isKey=False):
-        if options is None:  # this filter dynamic options
-            options = [""]
-            if default is not None:
-                options = [default]
-        if default is None:
-            if len(options) != 0:
-                for e in options:
-                    default = e
-                    break
-            else:
-                ValueError("No default and empty set")
 
         super().__init__(parent, fld, width, noCap, empty.ok, True,
                          default, isJson, linkDef, isKey)
 
-        self.options: list[str] = list()
-        if self.default is None:
-            self.options.append("")
+        self.strOptions: list[str] = list()
+        if self.default is None or options is None:
+            self.strOptions.append("")
+        else:
+            if options is not None:
+                if default not in options:
+                    errTxt = f"Default:{default} is not option:{options}"
+                    raise ValueError(errTxt)
+
+        if options is None:
+            options = list()
         for i in options:
-            self.options.append(self.toStr(i))
+            self.strOptions.append(self.toStr(i))
 
         self.fldOpt = tk.OptionMenu(self.mainFrame,
                                     self.fldVar,
-                                    *self.options)
+                                    *self.strOptions)
         self.fldOpt.config(width=self.width)
         self.addWidget(self.fldOpt)
 
@@ -447,8 +444,8 @@ class FldOpt(GuiFld):
         if self.jsonFilter is not None:
             raise Exception("Not possibel with json ")
         strOpt = self.toStr(opt)
-        if strOpt not in self.options:
-            self.options.append(strOpt)
+        if strOpt not in self.strOptions:
+            self.strOptions.append(strOpt)
             menu = self.fldOpt['menu']
             menu.add_command(label=strOpt, command=tk._setit(self.fldVar,
                                                              strOpt))
@@ -457,10 +454,10 @@ class FldOpt(GuiFld):
         if self.jsonFilter is not None:
             raise Exception("Not possibel with json")
         strOpt = self.toStr(opt)
-        ix = self.options.index(strOpt)  # raise ValueError
+        ix = self.strOptions.index(strOpt)  # raise ValueError
         if self.defaultStr == strOpt or self.fldVar.get() == strOpt:
             raise ValueError
-        self.options.remove(strOpt)
+        self.strOptions.remove(strOpt)
         menu = self.fldOpt['menu']
         menu.delete(ix)
 
@@ -479,7 +476,7 @@ class FldOpt(GuiFld):
         for strOpt in strOpts:
             menu.add_command(label=strOpt, command=tk._setit(self.fldVar,
                                                              strOpt))
-        self.options = strOpts
+        self.strOptions = strOpts
 
     def setFilter(self, options):
         super().setFilter(options)
