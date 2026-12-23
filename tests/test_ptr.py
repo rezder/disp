@@ -17,7 +17,7 @@ def test_ptrs(fix_jso):
     ptr1 = JsoPtr([td.root, td.parrentTab], keys=["Crow2"])
     ptr2 = JsoPtr([td.childTab], keys=["Drow1"])
     ptr = ptr1+ptr2
-    row = ptr.getRow(jso)
+    row = ptr.getJso(jso)
     assert row[tf.txtf2.jId] == "Drum"
 
     ptr = JsoPtr([td.root, td.parrentTab, td.childTab],

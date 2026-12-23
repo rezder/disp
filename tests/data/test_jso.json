@@ -1,0 +1,117 @@
+{
+    "mainJd": {
+        "boolf": true,
+        "txtf": "Help vvia",
+        "floatf": 101.2,
+        "intf": 102,
+        "testtype": 20,
+        "intmanf": 2,
+        "mainTab": {
+            "Arow1": {
+                "boolf": false,
+                "txtf": "Main help",
+                "floatf": 22.1,
+                "intf": 4,
+                "testtype": 11
+            },
+            "Arow2": {
+                "boolf": true,
+                "txtf": "Help",
+                "floatf": 23.1,
+                "intf": 5,
+                "testtype": 0,
+                "intmanf": 3
+            },
+            "Arow3": {
+                "boolf": true,
+                "txtf": "Help",
+                "floatf": 26.1,
+                "intf": 6,
+                "testtype": 1
+            }
+        },
+        "keyRefTab": {
+            "Arow1": {
+                "txtf1": "Hvad",
+                "floatf1": 12.1
+            },
+            "Arow3": {
+                "txtf1": "Hvad nu",
+                "floatf1": 16.1
+            }
+        },
+        "fldRefTab": {
+            "Brow1": {
+                "ref": "Arow1",
+                "boolf": true
+            },
+            "Brow2": {
+                "ref": "Arow1",
+                "boolf": true
+            },
+            "Brow3": {
+                "ref": "Arow2",
+                "boolf": true
+            }
+        },
+        "parrentTab": {
+            "Crow1": {
+                "boolf": false,
+                "txtf": "New data",
+                "floatf": 22.0,
+                "intf": 2,
+                "testtype": 1,
+                "childTab": {
+                    "Drow1": {
+                        "txtf2": "Drum",
+                        "floatf1": 662.2,
+                        "ref": "Arow1"
+                    },
+                    "Drow2": {
+                        "txtf2": "Horn",
+                        "floatf1": 12.2,
+                        "ref": "Arow1"
+                    }
+                }
+            },
+            "Crow2": {
+                "boolf": true,
+                "txtf": "Data",
+                "floatf": 32.0,
+                "intf": 4,
+                "testtype": 10,
+                "childTab": {
+                    "Drow1": {
+                        "txtf2": "Drum",
+                        "floatf1": 662.2,
+                        "ref": "Arow1"
+                    },
+                    "Drow3": {
+                        "txtf2": "Gong",
+                        "floatf1": 162.2,
+                        "ref": "Arow2"
+                    }
+                }
+            },
+            "Crow3": {
+                "boolf": false,
+                "txtf": "No data",
+                "floatf": 2.454,
+                "intf": 2,
+                "testtype": 11,
+                "childTab": {
+                    "Drow4": {
+                        "txtf2": "Bot",
+                        "floatf1": 52.2,
+                        "ref": "Arow3"
+                    },
+                    "Drow7": {
+                        "txtf2": "Fleut",
+                        "floatf1": 172.2,
+                        "ref": "Arow2"
+                    }
+                }
+            }
+        }
+    }
+}

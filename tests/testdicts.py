@@ -43,6 +43,7 @@ class jDicts:
     childTab.addFld(ff.key4, empty=empty.noEmpty, isKey=True)
     childTab.addFld(ff.txtf2)
     childTab.addFld(ff.floatf1, empty=empty.noNaN)
+    childTab.addFld(ff.ref, empty=empty.noEmpty, foreignTab=mainTab)
     allJds[childTab.jId] = childTab
 
     parrentTab = JsoDict("parrentTab", "Parrent Table", "PTab",

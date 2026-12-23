@@ -183,7 +183,7 @@ class JsoDict:
     def validate(self, jsobj: dict, curPtr: JsoPtr) -> list[ErrPtr]:
         errPtrs: list[ErrPtr] = list()
         curObj = None
-        curObj = curPtr.getJsonObj(jsobj)
+        curObj = curPtr.getJso(jsobj)
 
         errPtrs = self.validate_Flds(curObj, curPtr, errPtrs)
 
@@ -263,42 +263,19 @@ class JsoPtr:
         return key
 
     def getValues(self, jso: dict) -> list:
-        keyIx = 0
-        for jsoDict in self.jsoDicts:
-            jso = jso[jsoDict.jId]
-            if jsoDict.isTab:
-                jso = jso[self.keys[keyIx]]
-                keyIx = keyIx + 1
+        jso = self.getJso(jso)
         res = list()
         for f in self.flds:
             res.append(jso[f.jId])
         return res
 
     def setValues(self, jso: dict, values: list):
-        keyIx = 0
-        for jsoDict in self.jsoDicts:
-            jso = jso[jsoDict.jId]
-            if jsoDict.isTab:
-                jso = jso[self.keys[keyIx]]
-                keyIx = keyIx + 1
-        res = list()
-        fix = 0
+        jso = self.getJso(jso)
         #  TODO set up test
+        fix = 0
         for f in self.flds:
             jso[f.jId] = values[fix]
-        return res
-
-    def getRow(self, jso: dict) -> dict:
-        if not self.lastDict.isTab or self.dim != 1:
-            raise Exception("No row pointer")
-        keyIx = 0
-        for jd in self.jsoDicts:
-            jso = jso[jd.jId]
-            if jd.isTab:
-                jso = jso[self.keys[keyIx]]
-                keyIx = keyIx + 1
-
-        return jso
+            fix = fix + 1
 
     def getRows(self, jso: dict) -> dict:
         """
@@ -306,60 +283,43 @@ class JsoPtr:
         """
         if not self.lastDict.isTab:
             raise Exception("No table row or table pointer")
+        if self.dim > 2:
+            raise Exception(f"To many table dicts{self.__repr__()}")
         keys = list(self.keys)
-
         if 1 == self.dim:  # row pointer
             keys = keys[:-1]  # change to table(rows)
-        if len(keys) == self.noTabs - 1:
-            keyIx = 0
-            #  TODO set up test
-            for jd in self.jsoDicts:
-                jso = jso[jd.jId]
-                if jd.isTab and keyIx < len(keys):
-                    jso = jso[self.keys[keyIx]]
-                    keyIx = keyIx + 1
-        else:
-            raise Exception(f"To many table dicts{self.__repr__()}")
-
+        flds = list(self.flds)
+        jsoDicts = list(self.jsoDicts)
+        ptr = JsoPtr(jsoDicts, keys, flds)
+        jso = ptr.getJso(jso)
         return jso
 
-    def setRows(self, jso: dict, jsoTab: dict) -> dict:
-        keys = list(self.keys)
-        if not self.lastDict.isTab:
-            raise Exception("No table row or table pointer")
-        if self.dim != 2:
-            raise Exception("No table row or table pointer")
-        dept = len(self.jsoDicts)
-        keyIx = 0
-        for jd in self.jsoDicts:
-            dept = dept - 1
-            if dept != 0:
-                jso = jso[jd.jId]
-                if jd.isTab and keyIx < len(keys):
-                    jso = jso[self.keys[keyIx]]
-                    keyIx = keyIx + 1
-            else:
-                jso = jso[jd.jId]
-                if jd.isTab and keyIx < len(keys):
-                    jso = jso[jd.jId]
-                    jso = jso[self.keys[keyIx]] = jsoTab
-                    keyIx = keyIx + 1
-                else:
-                    jso[jd.jId] = jsoTab
-
-    def getJsonObj(self, jso: dict) -> dict:
-        """ Return dict of values from a dict or
-        a row.
-        """
-        if self.dim != 1:
-            raise Exception("No object pointer: {}".format(self))
+    def getJso(self, jso: dict) -> dict:
         keyIx = 0
         for jd in self.jsoDicts:
             jso = jso[jd.jId]
-            if jd.isTab:
+            if jd.isTab and keyIx < len(self.keys):
                 jso = jso[self.keys[keyIx]]
                 keyIx = keyIx + 1
         return jso
+
+    def setJso(self, jso: dict, jsoItem: dict) -> dict:
+        keys = list(self.keys)
+        dept = len(self.jsoDicts)+len(keys)
+        keyIx = 0
+        for jd in self.jsoDicts:
+            if dept > 1:
+                jso = jso[jd.jId]
+                dept = dept - 1
+                if dept > 1:
+                    if jd.isTab and keyIx < len(keys):
+                        jso = jso[self.keys[keyIx]]
+                        dept = dept - 1
+                        keyIx = keyIx + 1
+        if jd.isTab and keyIx < len(keys):
+            jso[self.keys[keyIx]] = jsoItem  # row
+        else:
+            jso[self.lastDict.jId] = jsoItem  # Table or object
 
     def path(self, isLong=True) -> str:
         lres = ""
