@@ -183,7 +183,7 @@ async def udpSubscribe(displays: Displays,
             d, addr = await subSock.recvfrom()
             id = d.decode("ascii")
             id = id.strip()
-            if conf.dispIs(id):
+            if conf.dispIsUdp(id):
                 isNew = displays.add(id, addr[0], addr[1])
                 if isNew:
                     status.setTxt("New display added id: {}".format(id))

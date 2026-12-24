@@ -7,7 +7,7 @@ from disp.jso import jsoWalk
 
 def test_Error():
     fileName = ("/home/rho/Python/arduino/uv/havsmolf/disp/tests/data/"
-                "testservererr1.json")
+                "test_disp_server_err.json")
     with open(fileName, "r") as f:
         jsoConf = json.load(f)
 

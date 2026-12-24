@@ -25,7 +25,8 @@ def tk_root():
 
 @pytest.fixture(scope="session")
 def fix_jso():
-    name = "/home/rho/Python/arduino/uv/havsmolf/disp/tests/data/testjso.json"
+    name = ("/home/rho/Python/arduino/uv/havsmolf/disp/"
+            "tests/data/test_jso_fix.json")
 
     with open(name, "r") as f:
         jso = json.load(f)

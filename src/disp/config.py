@@ -171,8 +171,10 @@ class Config:
         self.conf = self.conff[jd.conf.jId]
     #  ##### Displays #################
 
-    def dispIs(self, id) -> bool:
-        return id in self.conf[jd.displays.jId]
+    def dispIsUdp(self, id) -> bool:
+        isOk = (id in self.conf[jd.displays.jId] and
+                id not in self.conf[jd.macs.jId])
+        return isOk
 
     def dispIsBle(self, id) -> bool:
         return id in self.conf[jd.macs.jId]
@@ -218,9 +220,6 @@ class Config:
         self.conf[jd.displays.jId] = copy.deepcopy(disps)
         self.conf[jd.macs.jId] = copy.deepcopy(macs)
         self.conf[jd.views.jId] = copy.deepcopy(views)
-
-    def dispSetBleDisable(self, id: str, isDisable: bool):
-        self.conf[jd.macs.jId][id][ff.disable.jId] = isDisable
 
     #  ################ Views ###########
 
@@ -271,7 +270,7 @@ class Config:
 
     # ################ Sett ################
 
-    def settingsSave(self, jsoObj):
+    def settingsSet(self, jsoObj):
         for f in self.settFlds:
             self.conf[f.jId] = jsoObj[f.jId]
 

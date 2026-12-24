@@ -57,7 +57,7 @@ def test_Join(fix_jso):
     df = {tf.txtf1.jId: "Hvad 2",
           tf.floatf1.jId: 22.0}
     outer = jsoOuterJoin(json2, json1, df)
-    assert len(outer) == 3
+    assert len(outer) == 4
     assert outer["Arow2"][tf.floatf1.jId] == 22.0
 
 

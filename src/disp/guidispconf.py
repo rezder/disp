@@ -95,13 +95,11 @@ class Disp:
                  parent: tk.Frame,
                  logger,
                  saveFn,
-                 subPort: int,
-                 dispIdValidateFn
+                 subPort: int
                  ):
         self.parentWin = parentWin
         self.parent = parent
         self.logger = logger
-        self.dispIdValidateFn = dispIdValidateFn
         self.confSaveFn = saveFn
         self.oldDisps = None
         self.oldMacs = None
@@ -189,12 +187,12 @@ class Disp:
                                     self.bleFrame,
                                     self.bleDispUpd,
                                     self.logger,
-                                    self.dispIdValidateFn)
+                                    self.valNewBleId)
         self.udpGui = guiserial.Udp(self.udpWin,
                                     self.udpFram,
                                     self.udpDispUpd,
                                     self.logger,
-                                    self.dispIdValidateFn)
+                                    self.valNewUdpId)
         self.udpGui.mainFrame.pack()
         self.udpGui.show(self.subPort)
         self.bleGui.mainFrame.pack()
@@ -202,6 +200,23 @@ class Disp:
 
     def settingsUpd(self, settJso: dict):
         self.udpGui.settingsUpd(settJso)
+
+    def valNewUdpId(self, newId) -> tuple[bool, str]:
+        isOk = True
+        errMsg = None
+        if newId == "":
+            isOk = False
+            errMsg = "Display id is empty"
+        else:
+            for key in self.dispTab.getAllKeys():
+                id = self.dispTab.getFldVal(dispsgf.dispId.fld, key)
+                if id == newId:
+                    addr = self.dispTab.getFldVal(macsgf.addr.fld, key)
+                    if addr is not None:
+                        isOk = False
+                        errMsg = "Display: {} is an Ble display".format(newId)
+                    break
+        return isOk, errMsg
 
     def udpDispUpd(self, newId: str):
         isNew = True
@@ -213,6 +228,23 @@ class Disp:
         if isNew:
             key = self.dispTab.addNewRowWithKey()
             self.dispTab.setFldVal(dispsgf.dispId.fld, key, newId)
+
+    def valNewBleId(self, newId) -> tuple[bool, str]:
+        isOk = True
+        errMsg = None
+        if newId == "":
+            isOk = False
+            errMsg = "Display id is empty"
+        else:
+            for key in self.dispTab.getAllKeys():
+                id = self.dispTab.getFldVal(dispsgf.dispId.fld, key)
+                if id == newId:
+                    addr = self.dispTab.getFldVal(macsgf.addr.fld, key)
+                    if addr is None:
+                        isOk = False
+                        errMsg = "Display: {} is an Udp display".format(newId)
+                    break
+        return isOk, errMsg
 
     def bleDispUpd(self, newId: str, newAddr: str):
         idKey = None

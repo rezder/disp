@@ -25,7 +25,7 @@ def test_ptrs(fix_jso):
     assert len(ptr.getRows(jso)) == 2
 
     ptr = JsoPtr([td.root, td.mainTab])
-    assert len(ptr.getRows(jso)) == 3
+    assert len(ptr.getRows(jso)) == 4
 
     jsoDicts = [td.root, td.parrentTab, td.childTab]
     keys = ["Crow3", "Drow7"]

@@ -31,8 +31,8 @@ class Gui:
         self.dispGui = Disp(self.window, self.dispFrame,
                             self.logger,
                             self.dispSaveFn,
-                            9090,
-                            self.dispValidateFn)
+                            9090
+                            )
         self.dispGui.mainFrame.pack()
         disps, macs, views, paths = self.getdispdata()
         self.dispGui.show(disps, macs, views, paths)

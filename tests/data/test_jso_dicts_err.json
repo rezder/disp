@@ -25,8 +25,15 @@
                 "txtf": "Help",
                 "floatf": 26.1,
                 "intf": 6,
-              "testtype": 1,
-              "wrong": "ywer"
+                "testtype": 1,
+                "wrong": "ywer"
+            },
+            "Arow4": {
+                "boolf": true,
+                "txtf": "Help Now",
+                "floatf": 24.1,
+                "intf": 5,
+                "testtype": 0
             }
         },
         "keyRefTab": {
@@ -38,10 +45,10 @@
                 "txtf1": "Hvad nu",
                 "floatf1": 16.1
             },
-          "Arow17": {
-            "txtf1": "Hvad nu",
-            "floatf1": 16.1
-          }
+            "Arow17": {
+                "txtf1": "Hvad nu",
+                "floatf1": 16.1
+            }
         },
         "fldRefTab": {
             "Brow1": {
@@ -67,11 +74,13 @@
                 "childTab": {
                     "Drow1": {
                         "txtf2": "Drum",
-                        "floatf1": 662.2
+                        "floatf1": 662.2,
+                        "ref": "Arow12"
                     },
                     "Drow2": {
                         "txtf2": "Horn",
-                        "floatf1": 12.2
+                        "floatf1": 12.2,
+                        "ref": "Arow2"
                     }
                 }
             },
@@ -84,11 +93,13 @@
                 "childTab": {
                     "Drow1": {
                         "txtf2": "Drum",
-                        "floatf1": 662.2
+                        "floatf1": 662.2,
+                        "ref": "Arow1"
                     },
                     "Drow3": {
                         "txtf2": "Gong",
-                        "floatf1": 162.2
+                        "floatf1": 162.2,
+                        "ref": "Arow4"
                     }
                 }
             },
@@ -101,22 +112,24 @@
                 "childTab": {
                     "Drow4": {
                         "txtf2": "Bot",
-                        "floatf1": 52.2
+                        "floatf1": 52.2,
+                        "ref": "Arow1"
                     },
                     "Drow7": {
                         "txtf2": "Fleut",
-                        "floatf1": 172.2
+                        "floatf1": 172.2,
+                        "ref": "Arow3"
                     }
                 }
             },
-          "Crow4": {
-            "boolf": false,
-            "txtf": "No data",
-            "floatf": 2.454,
-            "intf": 2,
-            "testtype": 11,
-            "childTab": {}
+            "Crow4": {
+                "boolf": false,
+                "txtf": "No data",
+                "floatf": 2.454,
+                "intf": 2,
+                "testtype": 11,
+                "childTab": {}
             }
-          }
         }
+    }
 }

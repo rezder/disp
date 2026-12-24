@@ -104,8 +104,8 @@ class GuiDispServer:
                                          dispsFrame,
                                          log_proxy,
                                          self.server.displaysSave,
-                                         self.server.conf.getSubPort(),
-                                         self.server.newDispIdValidation)
+                                         self.server.conf.getSubPort()
+                                         )
         self.dispsGui.mainFrame.pack()
         self.dispsGui.show(*self.server.conf.dispsGet())
         # Sett conf

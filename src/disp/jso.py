@@ -4,6 +4,7 @@ import copy
 from pathlib import Path
 
 from disp.jsoflds import JsoDict, JsoPtr, ErrPtr, JsoFld
+from disp.fld import Fld
 
 
 Jso = NewType("Jso", dict)
@@ -175,6 +176,16 @@ class JsoFile:
     def getJsoPtr(self, ptr) -> Jso:
         res = copy.deepcopy(ptr.getJso(self.jsoSaved))
         return res
+
+    def getJsoPtrFlds(self, ptr) -> list:
+        return ptr.getValues(self.jsoSaved)
+
+    def getJsoFlds(self, jsoDict: JsoDict, flds: list[Fld]) -> list:
+        ptr = JsoPtr([self.rootDict])
+        if self.rootDict.jId != jsoDict.jId:
+            ptr = ptr + jsoDict
+        ptr = ptr + flds
+        return self.getJsoFlds(jsoDict, flds)
 
     def getJso(self, jsoDict: JsoDict) -> Jso:
         """Return a copy of saved jso

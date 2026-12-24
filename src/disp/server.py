@@ -118,28 +118,6 @@ class DispServer:
         """
         pass
 
-    def newDispIdValidation(self,
-                            dispId: str,
-                            isMacVal: bool = False) -> tuple[bool, str]:
-        isOk = True
-        errMsg = None
-        if dispId == "":
-            isOk = False
-            errMsg = "Display id is empty"
-        else:
-            isDisp = self.conf.dispIs(dispId)
-            isMac = self.conf.dispIsBle(dispId)
-            isUpd = isDisp and not isMac
-            if isMacVal:
-                if isUpd:
-                    isOk = False
-                    errMsg = "Display: {} is an Udp display".format(dispId)
-            else:
-                if isMac:
-                    isOk = False
-                    errMsg = "Display: {} is an Ble display".format(dispId)
-        return isOk, errMsg
-
     def chgDispView(self, dispId, viewId) -> bool:
         """
         Send message to Change view on active display.
@@ -191,7 +169,7 @@ class DispServer:
         return errTxt, errPtrs
 
     def settingsSave(self, jsoObj) -> tuple[str, list[ErrPtr]]:
-        self.conf.settingsSave(jsoObj)
+        self.conf.settingsSet(jsoObj)
         errTxt, errPtrs = self.conf.validate()
         if len(errPtrs) != 0:
             self.conf.rollBack()
