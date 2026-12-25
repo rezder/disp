@@ -163,12 +163,12 @@ class Config:
         errTxt, errList = self.validate()
         if len(errList) != 0:
             raise Exception("Config load error: {}".format(errTxt))
-        self.defaultView = "None"
         self.settFlds = [ff.broadCP, ff.interface, ff.dissub]
 
     def rollBack(self):
         self.conff = copy.deepcopy(self.oldConff)
         self.conf = self.conff[jd.conf.jId]
+
     #  ##### Displays #################
 
     def dispIsUdp(self, id) -> bool:
@@ -176,27 +176,10 @@ class Config:
                 id not in self.conf[jd.macs.jId])
         return isOk
 
-    def dispIsBle(self, id) -> bool:
-        return id in self.conf[jd.macs.jId]
-
-    def dispUpdMac(self, id, mac) -> bool:
-        upd = False
-        mo = dict()
-        mo[ff.addr.jId] = mac
-        mo[ff.disable.jId] = False
-        if id not in self.conf[jd.macs.jId]:
-            self.conf[jd.macs.jId][id] = mo
-            upd = True
-        else:
-            if self.conf[jd.macs.jId][id][ff.addr.jId] != mac:
-                self.conf[jd.macs.jId][id] = mo
-                upd = True
-        return upd
-
     def dispGetBles(self) -> dict:
         return copy.deepcopy(self.conf[jd.macs.jId])
 
-    def dispGetView(self, dispId) -> tuple[str, dict]:
+    def dispGetView(self, dispId) -> tuple[str, dict]:  # Not Copy
         viewId = self.conf[jd.displays.jId][dispId][ff.view.jId]
         view = self.conf[jd.views.jId][viewId][jd.poss.jId]
         return (viewId, view)
@@ -223,7 +206,7 @@ class Config:
 
     #  ################ Views ###########
 
-    def viewsGetView(self, viewId) -> dict:
+    def viewsGetView(self, viewId) -> dict:  # TODO not copy?
         return self.conf[jd.views.jId][viewId][jd.poss.jId]
 
     def viewsGetIds(self) -> list:
@@ -245,28 +228,23 @@ class Config:
 
         # TODO when should we copy
         # dont think gui ever modify
+        # Set no get yes even if it not necessary.
     def pathsSet(self, pathsJso, alarmsJso, bigsJso):
         self.conf[jd.paths.jId] = copy.deepcopy(pathsJso)
         self.conf[jd.alarms.jId] = copy.deepcopy(alarmsJso)
         self.conf[jd.bigs.jId] = copy.deepcopy(bigsJso)
 
-    def pathsGetAlarm(self, pathId) -> dict | None:
+    def pathsGetAlarm(self, pathId) -> dict | None:  # not copy
         res = None
         if pathId in self.conf[jd.alarms.jId].keys():
             res = self.conf[jd.alarms.jId][pathId]
         return res
 
-    def pathsGetAlarms(self) -> dict:
-        return self.conf[jd.alarms.jId]
-
-    def pathsGetBigUnit(self, pathId) -> dict | None:
+    def pathsGetBigUnit(self, pathId) -> dict | None:  # not copy
         res = None
         if pathId in self.conf[jd.bigs.jId].keys():
             res = self.conf[jd.bigs.jId][pathId]
         return res
-
-    def pathsGetBigUnits(self) -> dict:
-        return self.conf[jd.bigs.jId]
 
     # ################ Sett ################
 
@@ -279,8 +257,6 @@ class Config:
         for f in self.settFlds:
             res[f.jId] = self.conf[f.jId]
         return res
-
-    # ############### Misc ##################
 
     def getBroadcastIp(self) -> str:
         b = None
@@ -298,6 +274,8 @@ class Config:
 
     def getSubUdpServerIsEnable(self) -> bool:
         return not self.conf[ff.dissub.jId]
+
+    #  #################### Save ###############
 
     def save(self):
         with open(self.fileName, "w") as f:

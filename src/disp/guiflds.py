@@ -113,12 +113,11 @@ class GuiFld:
             data = self.toStr(inData)
         elif self.isMan:
             txt = f"None is for non mandatory field only. Field: {self.fld}"
-            # TODO Maybe used when cleared i think
             raise ValueError(txt)
         self.fldVar.set(data)
 
     def bindHead(self, seq: str, cb):  # TODO maybe we need the 3.argument add
-        if not self.noCap:
+        if not self.noCap:  # without add it replaces the bonds
             self.fldHead.bind(seq, cb)
 
     def unbindHead(self, seq: str):

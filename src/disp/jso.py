@@ -10,6 +10,9 @@ from disp.fld import Fld
 Jso = NewType("Jso", dict)
 
 
+
+
+
 class JsoFile:
     """
     When server starts get copy and use that for all none
@@ -21,7 +24,7 @@ class JsoFile:
         if appName is None:
             absoluteName = Path(fileName).resolve()
         else:
-            txt = "~/.config/"+"appname"+"/"+fileName
+            txt = "~/.config/"+appName+"/"+fileName
             absoluteName = Path(txt).expanduser()
         path = Path(absoluteName)
         if not path.is_file():
@@ -185,7 +188,7 @@ class JsoFile:
         if self.rootDict.jId != jsoDict.jId:
             ptr = ptr + jsoDict
         ptr = ptr + flds
-        return self.getJsoFlds(jsoDict, flds)
+        return self.getJsoPtrFlds(ptr)
 
     def getJso(self, jsoDict: JsoDict) -> Jso:
         """Return a copy of saved jso
@@ -195,6 +198,14 @@ class JsoFile:
         if self.rootDict.jId != jsoDict.jId:
             ptr = ptr + jsoDict
         return self.getJsoPtr(ptr)
+
+    def errListTxt(self, errList: list[ErrPtr], isLong: bool) -> str:
+        errTxt = ""
+        errNo = len(errList)
+        errTxt = "{} contain {} errors!".format(self.rootDict.header, errNo)
+        for e in errList:
+            errTxt = errTxt + "\n" + e.toStr(isLong=True)
+        return errTxt
 
 
 def jsoWalk(obj: dict,

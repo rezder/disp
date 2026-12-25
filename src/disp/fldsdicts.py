@@ -107,6 +107,7 @@ class jDicts:
 
     macs = JsoDict("macs", "MAC Addresses", "MACs",
                    isEmptyOk=True, isTab=True)
+    # TODO macs needs a val addr must be distinct
     macs.addFld(ff.dispId, empty.noEmpty, isKey=True, foreignTab=displays)
     macs.addFld(ff.addr, empty.noEmpty)
     macs.addFld(ff.disable, empty.ok)
