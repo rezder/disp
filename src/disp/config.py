@@ -12,11 +12,9 @@ from disp.jso import jsoWalk
 class Config:
     """
     The server configuraion it is json object.
-    that is saved in ./dispserver.json
-    It does not hold the signal k paths configuration
-    That a seperate file.
     """
     def default() -> dict:
+        # TODO use flds jId
         conf = {"conf": {
             "paths": {
                 "environment.depth.belowTransducer": {

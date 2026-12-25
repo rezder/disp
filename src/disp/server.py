@@ -182,7 +182,7 @@ async def serve(status: Status,
                 done: ass.Event,
                 queue: ass.Queue,
                 skData: SkData,
-                conf: Config):
+                rconf: Config):
     """
     The async task that handles the streams and gui request.
     It is one task group to handle all the signals at the same
@@ -196,7 +196,7 @@ async def serve(status: Status,
     :param conf: Object holds the configured data.
     """
     displays = Displays(status)
-    ids = displays.addBleDisps(conf.dispGetBles())
+    ids = displays.addBleDisps(rconf.dispGetBles())
     for dpId in ids:
         req = gr.GuiReq(gr.chgView, dpId)
         queue.put_nowait(req)
@@ -221,13 +221,13 @@ async def serve(status: Status,
             tasks.append(ass.create_task(handler.guiMsg(ws,
                                                         queue,
                                                         skData,
-                                                        conf,
+                                                        rconf,
                                                         status,
                                                         displays),
                                          name="Gui queue"))
-            if conf.getSubUdpServerIsEnable():
+            if rconf.getSubUdpServerIsEnable():
                 tasks.append(ass.create_task(handler.udpSubscribe(displays,
-                                                                  conf,
+                                                                  rconf,
                                                                   status,
                                                                   queue),
                                              name="Subscriber"))
